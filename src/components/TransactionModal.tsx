@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { X, Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { toLocalDateTimeInputValue } from "@/lib/format";
 import type {
   Category,
@@ -85,9 +84,7 @@ export function TransactionModal({
 
     setSaving(true);
     try {
-      const supabase = createClient();
       const payload = {
-        user_id: userId,
         type,
         amount: parsedAmount,
         category_id: resolvedSubCategoryId || resolvedRootCategoryId || null,
@@ -95,26 +92,22 @@ export function TransactionModal({
         note: note.trim() || null,
       };
 
-      if (editingTransaction) {
-        const { error: updateError } = await supabase
-          .from("transactions")
-          .update(payload)
-          .eq("id", editingTransaction.id)
-          .eq("user_id", userId);
+      const res = editingTransaction
+        ? await fetch(`/api/transactions/${editingTransaction.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          })
+        : await fetch("/api/transactions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
 
-        if (updateError) {
-          setError(updateError.message);
-          return;
-        }
-      } else {
-        const { error: insertError } = await supabase
-          .from("transactions")
-          .insert(payload);
-
-        if (insertError) {
-          setError(insertError.message);
-          return;
-        }
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        setError(json?.error ?? "Gagal menyimpan transaksi.");
+        return;
       }
 
       onSaved();

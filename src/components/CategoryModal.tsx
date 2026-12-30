@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { X, Trash2, Plus, Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import type { Category, TransactionType } from "@/types/database";
 
 const PRESET_COLORS = [
@@ -52,18 +51,21 @@ export function CategoryModal({
 
     setSaving(true);
     try {
-      const supabase = createClient();
-      const { error: insertError } = await supabase.from("categories").insert({
-        user_id: userId,
-        parent_id: null,
-        name: trimmed,
-        type,
-        color,
-        icon: "tag",
+      const res = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          parent_id: null,
+          name: trimmed,
+          type,
+          color,
+          icon: "tag",
+        }),
       });
 
-      if (insertError) {
-        setError(insertError.message);
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        setError(json?.error ?? "Gagal menambahkan kategori.");
         return;
       }
 
@@ -80,15 +82,10 @@ export function CategoryModal({
     setError(null);
     setDeletingId(id);
     try {
-      const supabase = createClient();
-      const { error: deleteError } = await supabase
-        .from("categories")
-        .delete()
-        .eq("id", id)
-        .eq("user_id", userId);
-
-      if (deleteError) {
-        setError(deleteError.message);
+      const res = await fetch(`/api/categories/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        setError(json?.error ?? "Gagal menghapus kategori.");
         return;
       }
       onUpdated();
@@ -106,18 +103,21 @@ export function CategoryModal({
 
     setAddingSubFor(parentCategory.id);
     try {
-      const supabase = createClient();
-      const { error: insertError } = await supabase.from("categories").insert({
-        user_id: userId,
-        parent_id: parentCategory.id,
-        name: trimmed,
-        type: parentCategory.type,
-        color: parentCategory.color,
-        icon: parentCategory.icon,
+      const res = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          parent_id: parentCategory.id,
+          name: trimmed,
+          type: parentCategory.type,
+          color: parentCategory.color,
+          icon: parentCategory.icon,
+        }),
       });
 
-      if (insertError) {
-        setError(insertError.message);
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        setError(json?.error ?? "Gagal menambahkan sub-kategori.");
         return;
       }
 

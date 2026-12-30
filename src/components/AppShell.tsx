@@ -10,7 +10,6 @@ import {
   LayoutDashboard,
   ListOrdered,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { TransactionModal } from "@/components/TransactionModal";
 import { CategoryModal } from "@/components/CategoryModal";
 import type { Category, TransactionWithCategory } from "@/types/database";
@@ -50,8 +49,7 @@ export function AppShell({
   const router = useRouter();
 
   async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
   }

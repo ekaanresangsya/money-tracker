@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { getPeriodRange } from "@/lib/format";
 import type {
   Category,
@@ -10,88 +9,93 @@ import type {
 } from "@/types/database";
 
 export function useTrackerPeriodData(
-  userId: string,
+  _userId: string,
   initialCategories: Category[]
 ) {
-  const [period, setPeriod] = useState<PeriodFilter>("monthly");
-  const [referenceDate, setReferenceDate] = useState<Date>(() => new Date());
+  const [periodState, setPeriodState] = useState<PeriodFilter>("monthly");
+  const [referenceDateState, setReferenceDateState] = useState<Date>(
+    () => new Date()
+  );
   const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>(
     []
   );
   const [loading, setLoading] = useState(true);
 
-  const fetchCategories = useCallback(async () => {
-    const supabase = createClient();
-    const { data } = await supabase
-      .from("categories")
-      .select("*")
-      .eq("user_id", userId)
-      .order("name", { ascending: true });
+  const period = periodState;
+  const referenceDate = referenceDateState;
 
-    if (data) {
-      setCategories(data as Category[]);
+  const setPeriod = useCallback((next: PeriodFilter) => {
+    setLoading(true);
+    setPeriodState(next);
+  }, []);
+
+  const setReferenceDate = useCallback((next: Date) => {
+    setLoading(true);
+    setReferenceDateState(next);
+  }, []);
+
+  const fetchCategories = useCallback(async () => {
+    const res = await fetch("/api/categories", { cache: "no-store" });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.data) {
+        setCategories(json.data as Category[]);
+      }
     }
-  }, [userId]);
+  }, []);
 
   const fetchTransactions = useCallback(async () => {
-    const supabase = createClient();
     const { start, end } = getPeriodRange(period, referenceDate);
+    const params = new URLSearchParams({
+      start: start.toISOString(),
+      end: end.toISOString(),
+    });
 
-    const { data, error } = await supabase
-      .from("transactions")
-      .select("*, category:categories(id, parent_id, name, color, icon, type)")
-      .eq("user_id", userId)
-      .gte("occurred_at", start.toISOString())
-      .lte("occurred_at", end.toISOString())
-      .order("occurred_at", { ascending: false });
-
-    if (!error && data) {
-      setTransactions(data as TransactionWithCategory[]);
+    const res = await fetch(`/api/transactions?${params.toString()}`, {
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.data) {
+        setTransactions(json.data as TransactionWithCategory[]);
+      }
     }
     setLoading(false);
-  }, [period, referenceDate, userId]);
+  }, [period, referenceDate]);
 
   useEffect(() => {
     let active = true;
-    const supabase = createClient();
     const { start, end } = getPeriodRange(period, referenceDate);
+    const params = new URLSearchParams({
+      start: start.toISOString(),
+      end: end.toISOString(),
+    });
 
-    supabase
-      .from("transactions")
-      .select("*, category:categories(id, parent_id, name, color, icon, type)")
-      .eq("user_id", userId)
-      .gte("occurred_at", start.toISOString())
-      .lte("occurred_at", end.toISOString())
-      .order("occurred_at", { ascending: false })
-      .then(({ data, error }) => {
+    fetch(`/api/transactions?${params.toString()}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
         if (!active) return;
-        if (!error && data) {
-          setTransactions(data as TransactionWithCategory[]);
+        if (json?.data) {
+          setTransactions(json.data as TransactionWithCategory[]);
         }
         setLoading(false);
+      })
+      .catch(() => {
+        if (active) setLoading(false);
       });
 
     return () => {
       active = false;
     };
-  }, [period, referenceDate, userId]);
+  }, [period, referenceDate]);
 
-  const deleteTransaction = useCallback(
-    async (id: string) => {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("transactions")
-        .delete()
-        .eq("id", id)
-        .eq("user_id", userId);
-
-      if (!error) {
-        setTransactions((prev) => prev.filter((tx) => tx.id !== id));
-      }
-    },
-    [userId]
-  );
+  const deleteTransaction = useCallback(async (id: string) => {
+    const res = await fetch(`/api/transactions/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setTransactions((prev) => prev.filter((tx) => tx.id !== id));
+    }
+  }, []);
 
   const totals = useMemo(() => {
     let income = 0;

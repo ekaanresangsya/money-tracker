@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import {
   Search,
-  Loader2,
   FileSpreadsheet,
   FileText,
 } from "lucide-react";
@@ -13,6 +12,7 @@ import { useTrackerPeriodData } from "@/hooks/useTrackerPeriodData";
 import { AppShell } from "@/components/AppShell";
 import { PeriodBar } from "@/components/PeriodBar";
 import { TransactionList } from "@/components/TransactionList";
+import { TransactionsListSkeleton } from "@/components/Skeletons";
 import type {
   Category,
   TransactionType,
@@ -180,10 +180,7 @@ export function TransactionsClient({
         </div>
 
         {loading ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-sm text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Memuat transaksi...
-          </div>
+          <TransactionsListSkeleton />
         ) : (
           <TransactionList
             transactions={filteredTransactions}
