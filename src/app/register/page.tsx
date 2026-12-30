@@ -14,6 +14,7 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -43,20 +44,22 @@ export default function RegisterPage() {
 
       if (signUpError) {
         setError(signUpError.message);
+        setLoading(false);
         return;
       }
 
       if (data.session) {
+        setRedirecting(true);
         router.push("/dashboard");
         router.refresh();
       } else {
         setSuccess(
           "Registrasi berhasil! Silakan cek email kamu untuk verifikasi akun sebelum masuk."
         );
+        setLoading(false);
       }
     } catch {
       setError("Terjadi kesalahan saat mendaftar. Pastikan konfigurasi Supabase sudah benar.");
-    } finally {
       setLoading(false);
     }
   }
@@ -156,11 +159,17 @@ export default function RegisterPage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || redirecting}
             className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-medium text-sm transition flex items-center justify-center gap-2 cursor-pointer"
           >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {loading ? "Mendaftar..." : "Daftar"}
+            {(loading || redirecting) && (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            )}
+            {redirecting
+              ? "Mengalihkan ke dashboard..."
+              : loading
+              ? "Mendaftar..."
+              : "Daftar"}
           </button>
         </form>
 

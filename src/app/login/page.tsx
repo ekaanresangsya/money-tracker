@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -27,14 +28,15 @@ export default function LoginPage() {
 
       if (signInError) {
         setError(signInError.message);
+        setLoading(false);
         return;
       }
 
+      setRedirecting(true);
       router.push("/dashboard");
       router.refresh();
     } catch {
       setError("Terjadi kesalahan saat masuk. Pastikan konfigurasi Supabase sudah benar.");
-    } finally {
       setLoading(false);
     }
   }
@@ -106,11 +108,17 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || redirecting}
             className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-medium text-sm transition flex items-center justify-center gap-2 cursor-pointer"
           >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {loading ? "Memproses..." : "Masuk"}
+            {(loading || redirecting) && (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            )}
+            {redirecting
+              ? "Mengalihkan ke dashboard..."
+              : loading
+              ? "Memverifikasi akun..."
+              : "Masuk"}
           </button>
         </form>
 
