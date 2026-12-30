@@ -9,7 +9,7 @@ import {
   Check,
   Search,
 } from "lucide-react";
-import { toLocalDateTimeInputValue } from "@/lib/format";
+import { DateTimePicker } from "@/components/DateTimePicker";
 import type {
   Category,
   TransactionType,
@@ -59,10 +59,8 @@ export function TransactionModal({
   >(() =>
     initialCategory?.parent_id ? { [initialCategory.parent_id]: true } : {}
   );
-  const [occurredAt, setOccurredAt] = useState<string>(
-    editingTransaction
-      ? toLocalDateTimeInputValue(editingTransaction.occurred_at)
-      : toLocalDateTimeInputValue(new Date())
+  const [occurredAtDate, setOccurredAtDate] = useState<Date>(() =>
+    editingTransaction ? new Date(editingTransaction.occurred_at) : new Date()
   );
   const [note, setNote] = useState<string>(editingTransaction?.note ?? "");
   const [saving, setSaving] = useState(false);
@@ -112,18 +110,13 @@ export function TransactionModal({
       return;
     }
 
-    if (!occurredAt) {
-      setError("Tanggal dan jam transaksi wajib diisi.");
-      return;
-    }
-
     setSaving(true);
     try {
       const payload = {
         type,
         amount: parsedAmount,
         category_id: resolvedCategoryId || null,
-        occurred_at: new Date(occurredAt).toISOString(),
+        occurred_at: occurredAtDate.toISOString(),
         note: note.trim() || null,
       };
 
@@ -393,14 +386,11 @@ export function TransactionModal({
 
           <div>
             <label className="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
-              Tanggal & Jam
+              Tanggal &amp; Jam (24 Jam)
             </label>
-            <input
-              type="datetime-local"
-              required
-              value={occurredAt}
-              onChange={(e) => setOccurredAt(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+            <DateTimePicker
+              value={occurredAtDate}
+              onChange={setOccurredAtDate}
             />
           </div>
 
