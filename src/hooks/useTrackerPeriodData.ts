@@ -21,6 +21,9 @@ export function useTrackerPeriodData(
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>(
     []
   );
+  const [monthlyTransactions, setMonthlyTransactions] = useState<
+    TransactionWithCategory[]
+  >([]);
   const [loading, setLoading] = useState(true);
 
   const period = periodState;
@@ -60,13 +63,41 @@ export function useTrackerPeriodData(
       end: end.toISOString(),
     });
 
-    const res = await fetch(`/api/transactions?${params.toString()}`, {
-      cache: "no-store",
-    });
-    if (res.ok) {
-      const json = await res.json();
-      if (json.data) {
-        setTransactions(json.data as TransactionWithCategory[]);
+    if (period === "monthly") {
+      const res = await fetch(`/api/transactions?${params.toString()}`, {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.data) {
+          const rows = json.data as TransactionWithCategory[];
+          setTransactions(rows);
+          setMonthlyTransactions(rows);
+        }
+      }
+    } else {
+      const monthRange = getPeriodRange("monthly", referenceDate);
+      const monthParams = new URLSearchParams({
+        start: monthRange.start.toISOString(),
+        end: monthRange.end.toISOString(),
+      });
+      const [periodRes, monthRes] = await Promise.all([
+        fetch(`/api/transactions?${params.toString()}`, { cache: "no-store" }),
+        fetch(`/api/transactions?${monthParams.toString()}`, {
+          cache: "no-store",
+        }),
+      ]);
+      if (periodRes.ok) {
+        const json = await periodRes.json();
+        if (json.data) {
+          setTransactions(json.data as TransactionWithCategory[]);
+        }
+      }
+      if (monthRes.ok) {
+        const json = await monthRes.json();
+        if (json.data) {
+          setMonthlyTransactions(json.data as TransactionWithCategory[]);
+        }
       }
     }
     setLoading(false);
@@ -80,18 +111,51 @@ export function useTrackerPeriodData(
       end: end.toISOString(),
     });
 
-    fetch(`/api/transactions?${params.toString()}`, { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (!active) return;
-        if (json?.data) {
-          setTransactions(json.data as TransactionWithCategory[]);
-        }
-        setLoading(false);
-      })
-      .catch(() => {
-        if (active) setLoading(false);
+    if (period === "monthly") {
+      fetch(`/api/transactions?${params.toString()}`, { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (!active) return;
+          if (json?.data) {
+            const rows = json.data as TransactionWithCategory[];
+            setTransactions(rows);
+            setMonthlyTransactions(rows);
+          }
+          setLoading(false);
+        })
+        .catch(() => {
+          if (active) setLoading(false);
+        });
+    } else {
+      const monthRange = getPeriodRange("monthly", referenceDate);
+      const monthParams = new URLSearchParams({
+        start: monthRange.start.toISOString(),
+        end: monthRange.end.toISOString(),
       });
+      Promise.all([
+        fetch(`/api/transactions?${params.toString()}`, {
+          cache: "no-store",
+        }).then((r) => (r.ok ? r.json() : null)),
+        fetch(`/api/transactions?${monthParams.toString()}`, {
+          cache: "no-store",
+        }).then((r) => (r.ok ? r.json() : null)),
+      ])
+        .then(([periodJson, monthJson]) => {
+          if (!active) return;
+          if (periodJson?.data) {
+            setTransactions(periodJson.data as TransactionWithCategory[]);
+          }
+          if (monthJson?.data) {
+            setMonthlyTransactions(
+              monthJson.data as TransactionWithCategory[]
+            );
+          }
+          setLoading(false);
+        })
+        .catch(() => {
+          if (active) setLoading(false);
+        });
+    }
 
     return () => {
       active = false;
@@ -102,6 +166,7 @@ export function useTrackerPeriodData(
     const res = await fetch(`/api/transactions/${id}`, { method: "DELETE" });
     if (res.ok) {
       setTransactions((prev) => prev.filter((tx) => tx.id !== id));
+      setMonthlyTransactions((prev) => prev.filter((tx) => tx.id !== id));
     }
   }, []);
 
@@ -113,12 +178,24 @@ export function useTrackerPeriodData(
       if (tx.type === "income") income += amt;
       else expense += amt;
     }
+
+    let monthlyIncome = 0;
+    let monthlyExpense = 0;
+    for (const tx of monthlyTransactions) {
+      const amt = Number(tx.amount);
+      if (tx.type === "income") monthlyIncome += amt;
+      else monthlyExpense += amt;
+    }
+
     return {
       totalIncome: income,
       totalExpense: expense,
       netBalance: income - expense,
+      monthlyTotalIncome: monthlyIncome,
+      monthlyTotalExpense: monthlyExpense,
+      monthlyNetBalance: monthlyIncome - monthlyExpense,
     };
-  }, [transactions]);
+  }, [transactions, monthlyTransactions]);
 
   return {
     period,

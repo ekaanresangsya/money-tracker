@@ -8,7 +8,7 @@ import {
   Scale,
   ArrowRight,
 } from "lucide-react";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatPeriodLabel } from "@/lib/format";
 import { useTrackerPeriodData } from "@/hooks/useTrackerPeriodData";
 import { AppShell } from "@/components/AppShell";
 import { PeriodBar } from "@/components/PeriodBar";
@@ -45,6 +45,9 @@ export function DashboardClient({
     totalIncome,
     totalExpense,
     netBalance,
+    monthlyTotalIncome,
+    monthlyTotalExpense,
+    monthlyNetBalance,
   } = useTrackerPeriodData(
     userId,
     initialCategories,
@@ -101,6 +104,14 @@ export function DashboardClient({
               <p className="text-2xl font-bold text-teal-700 dark:text-teal-400 mt-2 tabular-nums">
                 {formatCurrency(totalIncome)}
               </p>
+              {period !== "monthly" && (
+                <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5 tabular-nums">
+                  Bulanan ({formatPeriodLabel("monthly", referenceDate)}):{" "}
+                  <span className="font-semibold text-teal-700 dark:text-teal-400">
+                    {formatCurrency(monthlyTotalIncome)}
+                  </span>
+                </p>
+              )}
             </div>
 
             <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
@@ -115,6 +126,14 @@ export function DashboardClient({
               <p className="text-2xl font-bold text-[var(--primary)] mt-2 tabular-nums">
                 {formatCurrency(totalExpense)}
               </p>
+              {period !== "monthly" && (
+                <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5 tabular-nums">
+                  Bulanan ({formatPeriodLabel("monthly", referenceDate)}):{" "}
+                  <span className="font-semibold text-[var(--primary)]">
+                    {formatCurrency(monthlyTotalExpense)}
+                  </span>
+                </p>
+              )}
             </div>
 
             <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
@@ -135,6 +154,20 @@ export function DashboardClient({
               >
                 {formatCurrency(netBalance)}
               </p>
+              {period !== "monthly" && (
+                <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5 tabular-nums">
+                  Bulanan ({formatPeriodLabel("monthly", referenceDate)}):{" "}
+                  <span
+                    className={`font-semibold ${
+                      monthlyNetBalance >= 0
+                        ? "text-teal-700 dark:text-teal-400"
+                        : "text-[var(--primary)]"
+                    }`}
+                  >
+                    {formatCurrency(monthlyNetBalance)}
+                  </span>
+                </p>
+              )}
             </div>
           </section>
 
