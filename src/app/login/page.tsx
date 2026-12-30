@@ -1,15 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Flame, Mail, Lock, Loader2, AlertCircle } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Flame,
+  Mail,
+  Lock,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+} from "lucide-react";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isVerified = searchParams.get("verified") === "true";
+  const authError = searchParams.get("error");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    authError === "auth_callback_failed"
+      ? "Tautan verifikasi tidak valid atau sudah kedaluwarsa."
+      : null
+  );
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
 
@@ -36,7 +51,9 @@ export default function LoginPage() {
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Terjadi kesalahan saat masuk. Pastikan konfigurasi Supabase sudah benar.");
+      setError(
+        "Terjadi kesalahan saat masuk. Pastikan konfigurasi Supabase sudah benar."
+      );
       setLoading(false);
     }
   }
@@ -53,6 +70,16 @@ export default function LoginPage() {
             Masuk untuk mencatat pengeluaran dan pemasukan harianmu
           </p>
         </div>
+
+        {isVerified && !error && (
+          <div className="mb-5 flex items-start gap-2.5 rounded-lg bg-teal-500/10 border border-teal-500/30 p-3.5 text-xs text-teal-700 dark:text-teal-300">
+            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>
+              Akun kamu berhasil diverifikasi! Silakan masuk menggunakan email dan
+              password yang telah didaftarkan.
+            </span>
+          </div>
+        )}
 
         {error && (
           <div className="mb-5 flex items-start gap-2.5 rounded-lg bg-[var(--primary)]/10 border border-[var(--primary)]/30 p-3.5 text-xs text-[var(--primary)]">
@@ -131,5 +158,19 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-[var(--background)] text-sm text-[var(--muted-foreground)]">
+          Memuat halaman masuk...
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

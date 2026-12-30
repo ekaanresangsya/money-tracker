@@ -9,7 +9,7 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
 ## Fitur Utama
 
 - **Autentikasi & Keamanan Server-Side**
-  - Registrasi (`/register`), Login (`/login`), callback verifikasi (`/auth/callback`), dan proteksi rute melalui [src/proxy.ts](src/proxy.ts).
+  - Registrasi (`/register`), Login (`/login`) dengan notifikasi konfirmasi setelah verifikasi email, callback verifikasi (`/auth/callback`), dan proteksi rute melalui [src/proxy.ts](src/proxy.ts).
   - Seluruh query database dan autentikasi berjalan **di sisi server** melalui Next.js API Route Handlers (`/api/auth/*`, `/api/transactions/*`, `/api/categories/*`) sehingga endpoint REST Supabase tidak terekspos di tab Network browser, tetap dilindungi **Row Level Security (RLS)** di Postgres.
   - Indikator loading berkelanjutan saat proses login/redirect dan **shimmer skeleton loading** saat memuat data.
 - **Pencatatan Transaksi Lengkap (Tanggal & Jam)**
