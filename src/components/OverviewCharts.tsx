@@ -1,0 +1,258 @@
+"use client";
+
+import { useState } from "react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+} from "recharts";
+import { formatCurrency } from "@/lib/format";
+import type {
+  Category,
+  TransactionType,
+  TransactionWithCategory,
+} from "@/types/database";
+
+interface OverviewChartsProps {
+  transactions: TransactionWithCategory[];
+  categories: Category[];
+}
+
+interface CategoryAggregate {
+  name: string;
+  color: string;
+  expense: number;
+  income: number;
+}
+
+export function OverviewCharts({
+  transactions,
+  categories,
+}: OverviewChartsProps) {
+  const [pieType, setPieType] = useState<TransactionType>("expense");
+
+  const categoryMap = new Map(categories.map((c) => [c.id, c]));
+  const map = new Map<string, CategoryAggregate>();
+  for (const tx of transactions) {
+    const cat = tx.category;
+    const parentCat = cat?.parent_id ? categoryMap.get(cat.parent_id) : undefined;
+    const key = parentCat?.name ?? cat?.name ?? "Tanpa Kategori";
+    const color = parentCat?.color ?? cat?.color ?? "#64748b";
+    const existing = map.get(key) ?? {
+      name: key,
+      color,
+      expense: 0,
+      income: 0,
+    };
+    const amount = Number(tx.amount);
+    if (tx.type === "expense") {
+      existing.expense += amount;
+    } else {
+      existing.income += amount;
+    }
+    map.set(key, existing);
+  }
+
+  const barData = Array.from(map.values()).sort(
+    (a, b) => b.expense + b.income - (a.expense + a.income)
+  );
+
+  const pieData = barData
+    .map((item) => ({
+      name: item.name,
+      value: pieType === "expense" ? item.expense : item.income,
+      color: item.color,
+    }))
+    .filter((item) => item.value > 0)
+    .sort((a, b) => b.value - a.value);
+
+  const totalPie = pieData.reduce((acc, item) => acc + item.value, 0);
+
+  if (transactions.length === 0) {
+    return (
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Grafik akan muncul setelah ada transaksi pada periode ini.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Bar Chart: Pengeluaran vs Pemasukan per Kategori */}
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+        <div className="mb-4">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+            Pengeluaran &amp; Pemasukan per Kategori
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Perbandingan nominal tiap kategori pada periode terpilih
+          </p>
+        </div>
+
+        <div className="h-72 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={barData}
+              margin={{ top: 8, right: 12, left: 4, bottom: 8 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.5} />
+              <XAxis
+                dataKey="name"
+                tick={{ fontSize: 12, fill: "#64748b" }}
+                interval={0}
+                angle={barData.length > 4 ? -18 : 0}
+                textAnchor={barData.length > 4 ? "end" : "middle"}
+                height={barData.length > 4 ? 54 : 30}
+              />
+              <YAxis
+                tick={{ fontSize: 11, fill: "#64748b" }}
+                tickFormatter={(val: number) =>
+                  val >= 1_000_000
+                    ? `${(val / 1_000_000).toFixed(1)}jt`
+                    : val >= 1_000
+                    ? `${(val / 1_000).toFixed(0)}rb`
+                    : String(val)
+                }
+              />
+              <Tooltip
+                formatter={(value) => formatCurrency(Number(value ?? 0))}
+                contentStyle={{
+                  borderRadius: "12px",
+                  border: "1px solid #e2e8f0",
+                  fontSize: "12px",
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: "12px" }} />
+              <Bar
+                dataKey="expense"
+                name="Pengeluaran"
+                fill="#f43f5e"
+                radius={[6, 6, 0, 0]}
+              />
+              <Bar
+                dataKey="income"
+                name="Pemasukan"
+                fill="#10b981"
+                radius={[6, 6, 0, 0]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Pie/Donut Chart: Proporsi per Kategori */}
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+              Proporsi per Kategori
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Distribusi persentase kategori
+            </p>
+          </div>
+          <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+            <button
+              type="button"
+              onClick={() => setPieType("expense")}
+              className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                pieType === "expense"
+                  ? "bg-white dark:bg-slate-900 text-rose-600 shadow-xs"
+                  : "text-slate-600 dark:text-slate-400"
+              }`}
+            >
+              Pengeluaran
+            </button>
+            <button
+              type="button"
+              onClick={() => setPieType("income")}
+              className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                pieType === "income"
+                  ? "bg-white dark:bg-slate-900 text-emerald-600 shadow-xs"
+                  : "text-slate-600 dark:text-slate-400"
+              }`}
+            >
+              Pemasukan
+            </button>
+          </div>
+        </div>
+
+        {pieData.length === 0 ? (
+          <div className="h-72 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+            Belum ada {pieType === "expense" ? "pengeluaran" : "pemasukan"} pada periode ini.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={52}
+                    outerRadius={84}
+                    paddingAngle={3}
+                  >
+                    {pieData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(value) => formatCurrency(Number(value ?? 0))}
+                    contentStyle={{
+                      borderRadius: "12px",
+                      border: "1px solid #e2e8f0",
+                      fontSize: "12px",
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+              {pieData.map((item) => {
+                const pct =
+                  totalPie > 0 ? ((item.value / totalPie) * 100).toFixed(1) : "0";
+                return (
+                  <div
+                    key={item.name}
+                    className="flex items-center justify-between text-xs gap-2"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      <span className="text-slate-700 dark:text-slate-300 truncate">
+                        {item.name}
+                      </span>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {formatCurrency(item.value)}
+                      </span>
+                      <span className="text-slate-400 ml-1.5">({pct}%)</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
