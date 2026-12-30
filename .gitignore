@@ -43,3 +43,9 @@ next-env.d.ts
 # personal seed data
 supabase/december2026.json
 supabase/seed_december2026.sql
+supabase/november2026.json
+supabase/seed_november2026.sql
+supabase/october2026.json
+supabase/seed_october2026.sql
+supabase/september2026.json
+supabase/seed_september2026.sql

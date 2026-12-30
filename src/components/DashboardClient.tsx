@@ -14,8 +14,11 @@ import {
   ChevronRight,
   Search,
   Loader2,
+  FileSpreadsheet,
+  FileText,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { exportToExcel, exportToPdf } from "@/lib/export";
 import {
   formatCurrency,
   formatPeriodLabel,
@@ -341,6 +344,8 @@ export function DashboardClient({
             <OverviewCharts
               transactions={transactions}
               categories={categories}
+              period={period}
+              referenceDate={referenceDate}
             />
           )}
         </section>
@@ -380,6 +385,48 @@ export function DashboardClient({
                 <option value="expense">Pengeluaran</option>
                 <option value="income">Pemasukan</option>
               </select>
+
+              <button
+                type="button"
+                disabled={filteredTransactions.length === 0}
+                onClick={() =>
+                  exportToExcel({
+                    transactions: filteredTransactions,
+                    categories,
+                    periodLabel: formatPeriodLabel(period, referenceDate),
+                    userEmail,
+                    totalIncome,
+                    totalExpense,
+                    netBalance,
+                  })
+                }
+                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:border-emerald-300 text-xs font-medium text-slate-700 dark:text-slate-200 disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
+                title="Export ke Excel (.xlsx)"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" />
+                Excel
+              </button>
+
+              <button
+                type="button"
+                disabled={filteredTransactions.length === 0}
+                onClick={() =>
+                  exportToPdf({
+                    transactions: filteredTransactions,
+                    categories,
+                    periodLabel: formatPeriodLabel(period, referenceDate),
+                    userEmail,
+                    totalIncome,
+                    totalExpense,
+                    netBalance,
+                  })
+                }
+                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-300 text-xs font-medium text-slate-700 dark:text-slate-200 disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
+                title="Export ke PDF (.pdf)"
+              >
+                <FileText className="h-3.5 w-3.5 text-rose-600" />
+                PDF
+              </button>
             </div>
           </div>
 
