@@ -254,7 +254,7 @@ export function DashboardClient({
       {/* Quick link to Transactions page */}
       <div className="flex justify-end">
         <Link
-          href="/transactions"
+          href={isDemoUser(userId) ? "/demo/transactions" : "/transactions"}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)] hover:opacity-80"
         >
           Lihat daftar transaksi ({transactions.length})

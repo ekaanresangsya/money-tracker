@@ -12,7 +12,7 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
 
 - **Autentikasi & Keamanan Server-Side**
   - Autentikasi menggunakan **Google OAuth** di `/login` (`/register` otomatis dialihkan ke `/login`), callback di `/auth/callback`, dan proteksi rute melalui [src/proxy.ts](src/proxy.ts).
-  - Tersedia **Mode Demo (Tanpa Login)** di `/login` dengan data contoh realistis yang tersimpan lokal di browser (`localStorage`), sehingga pengunjung dapat mencoba seluruh fitur tanpa perlu membuat akun.
+  - Tersedia **Mode Demo (Tanpa Login)** di `/login` yang langsung mengarah ke URL terpisah (`/demo` & `/demo/transactions`) dengan data contoh realistis di browser (`localStorage`), sehingga mudah dilacak di Analytics dan pengunjung dapat mencoba seluruh fitur tanpa membuat akun.
   - Seluruh query database dan autentikasi berjalan **di sisi server** melalui Server Components (*preload* data awal) dan Next.js API Route Handlers (`/api/auth/*`, `/api/transactions/*`, `/api/categories/*`), serta verifikasi JWT lokal (`getClaims`) di [src/proxy.ts](src/proxy.ts) agar loading cepat dan endpoint REST Supabase tidak terekspos di browser.
   - Indikator loading berkelanjutan saat proses login/redirect dan **shimmer skeleton loading** saat memuat data.
 - **Pencatatan Transaksi Lengkap (Tanggal & Jam)**
@@ -111,7 +111,8 @@ Buka [http://localhost:3000](http://localhost:3000) di browser, lalu daftar akun
 │   │   ├── register/page.tsx
 │   │   ├── auth/callback/route.ts
 │   │   ├── dashboard/              # Halaman Overview & Grafik
-│   │   └── transactions/           # Halaman Daftar Transaksi & Export
+│   │   ├── transactions/           # Halaman Daftar Transaksi & Export
+│   │   └── demo/                   # Halaman Mode Demo (/demo & /demo/transactions)
 │   ├── components/
 │   │   ├── AppShell.tsx            # Header, Bottom Navigation Bar, & Modals
 │   │   ├── PeriodBar.tsx           # Filter periode (Harian/Mingguan/Bulanan/Tahunan)

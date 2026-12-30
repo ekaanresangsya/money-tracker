@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Wallet, AlertCircle, Play, Loader2 } from "lucide-react";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
@@ -17,22 +17,16 @@ function LoginContent() {
       : null
   );
 
-  async function handleDemoMode() {
+  useEffect(() => {
+    return () => {
+      setDemoLoading(false);
+    };
+  }, []);
+
+  function handleDemoMode() {
     setError(null);
     setDemoLoading(true);
-    try {
-      const res = await fetch("/api/auth/demo", { method: "POST" });
-      if (!res.ok) {
-        setError("Gagal memulai mode demo.");
-        setDemoLoading(false);
-        return;
-      }
-      router.push("/dashboard");
-      router.refresh();
-    } catch {
-      setError("Gagal memulai mode demo.");
-      setDemoLoading(false);
-    }
+    router.push("/demo");
   }
 
   return (

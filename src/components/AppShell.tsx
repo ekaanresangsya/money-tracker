@@ -58,14 +58,24 @@ export function AppShell({
   const router = useRouter();
 
   async function handleSignOut() {
+    if (isDemo) {
+      router.push("/login");
+      return;
+    }
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
   }
 
   const isDemo = isDemoUser(userId);
-  const isDashboard = pathname.startsWith("/dashboard");
-  const isTransactions = pathname.startsWith("/transactions");
+  const overviewHref = isDemo ? "/demo" : "/dashboard";
+  const transactionsHref = isDemo ? "/demo/transactions" : "/transactions";
+  const isDashboard = isDemo
+    ? pathname === "/demo"
+    : pathname.startsWith("/dashboard");
+  const isTransactions = isDemo
+    ? pathname.startsWith("/demo/transactions")
+    : pathname.startsWith("/transactions");
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col lg:flex-row">
@@ -98,7 +108,7 @@ export function AppShell({
 
         <nav className="flex-1 px-3 space-y-1">
           <Link
-            href="/dashboard"
+            href={overviewHref}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
               isDashboard
                 ? "bg-[var(--muted)] text-[var(--primary)] font-semibold"
@@ -110,7 +120,7 @@ export function AppShell({
           </Link>
 
           <Link
-            href="/transactions"
+            href={transactionsHref}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
               isTransactions
                 ? "bg-[var(--muted)] text-[var(--primary)] font-semibold"
@@ -243,7 +253,7 @@ export function AppShell({
       >
         <div className="max-w-md mx-auto grid grid-cols-3 items-center h-16 px-4">
           <Link
-            href="/dashboard"
+            href={overviewHref}
             className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
               isDashboard
                 ? "text-[var(--primary)] font-semibold"
@@ -269,7 +279,7 @@ export function AppShell({
           </div>
 
           <Link
-            href="/transactions"
+            href={transactionsHref}
             className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
               isTransactions
                 ? "text-[var(--primary)] font-semibold"

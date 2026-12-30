@@ -18,6 +18,27 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   monthly_budget_limit: null,
 };
 
+export function loadDemoTrackerData(): {
+  userId: string;
+  userEmail: string;
+  isDemo: boolean;
+  categories: Category[];
+  budgets: CategoryBudget[];
+  preferences: UserPreferences;
+} {
+  return {
+    userId: DEMO_USER_ID,
+    userEmail: "Mode Demo (Lokal)",
+    isDemo: true,
+    categories: DEMO_CATEGORIES,
+    budgets: DEMO_BUDGETS,
+    preferences: {
+      ...DEFAULT_PREFERENCES,
+      monthly_budget_limit: 3000000,
+    },
+  };
+}
+
 export async function loadTrackerPageData(): Promise<{
   userId: string;
   userEmail: string;
