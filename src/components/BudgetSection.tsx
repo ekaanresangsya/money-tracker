@@ -56,8 +56,8 @@ function BudgetProgressRow({
           : "space-y-1.5"
       }
     >
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 text-xs">
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
           {dotColor ? (
             <span
               className="h-2.5 w-2.5 rounded-full shrink-0"
@@ -66,7 +66,7 @@ function BudgetProgressRow({
           ) : (
             <Wallet className="h-3.5 w-3.5 text-[var(--primary)] shrink-0" />
           )}
-          <span className="font-semibold truncate">{label}</span>
+          <span className="font-semibold break-words">{label}</span>
           {isOver ? (
             <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-red-500/12 text-red-600 dark:text-red-400 shrink-0">
               <AlertTriangle className="h-3 w-3" />
@@ -84,7 +84,7 @@ function BudgetProgressRow({
           )}
         </div>
 
-        <div className="text-right shrink-0 tabular-nums">
+        <div className="text-left sm:text-right shrink-0 tabular-nums">
           <span className={`font-semibold ${statusColor}`}>
             {formatCurrency(spent)}
           </span>
