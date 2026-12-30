@@ -48,6 +48,10 @@ export function useTrackerPeriodData(
   const [referenceDateState, setReferenceDateState] = useState<Date>(
     () => new Date()
   );
+  const [customRangeState, setCustomRangeState] = useState<{
+    start: Date;
+    end: Date;
+  } | null>(null);
   const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>(
     initialTransactions ?? []
@@ -62,6 +66,7 @@ export function useTrackerPeriodData(
 
   const setPeriod = useCallback(
     (next: PeriodFilter) => {
+      if (next === periodState) return;
       setLoading(true);
       setPeriodState(next);
       if (isDemo) {
@@ -76,13 +81,22 @@ export function useTrackerPeriodData(
         // Ignore network error for background preference sync
       });
     },
-    [isDemo]
+    [isDemo, periodState]
   );
 
   const setReferenceDate = useCallback((next: Date) => {
     setLoading(true);
     setReferenceDateState(next);
   }, []);
+
+  const setCustomRange = useCallback(
+    (range: { start: Date; end: Date } | null) => {
+      if (range === null && customRangeState === null) return;
+      setLoading(true);
+      setCustomRangeState(range);
+    },
+    [customRangeState]
+  );
 
   const fetchCategories = useCallback(async () => {
     if (isDemo) {
@@ -99,7 +113,17 @@ export function useTrackerPeriodData(
   }, [isDemo]);
 
   const fetchTransactions = useCallback(async () => {
-    const { start, end } = getPeriodRange(period, referenceDate);
+    const activeRange = customRangeState
+      ? {
+          start: new Date(
+            new Date(customRangeState.start).setHours(0, 0, 0, 0)
+          ),
+          end: new Date(
+            new Date(customRangeState.end).setHours(23, 59, 59, 999)
+          ),
+        }
+      : getPeriodRange(period, referenceDate);
+    const { start, end } = activeRange;
 
     if (isDemo) {
       const all = getDemoTransactions();
@@ -156,16 +180,26 @@ export function useTrackerPeriodData(
       }
     }
     setLoading(false);
-  }, [isDemo, period, referenceDate]);
+  }, [customRangeState, isDemo, period, referenceDate]);
 
   useEffect(() => {
-    if (skipInitialEffectRef.current) {
+    if (skipInitialEffectRef.current && !customRangeState) {
       skipInitialEffectRef.current = false;
       return;
     }
 
     let active = true;
-    const { start, end } = getPeriodRange(period, referenceDate);
+    const activeRange = customRangeState
+      ? {
+          start: new Date(
+            new Date(customRangeState.start).setHours(0, 0, 0, 0)
+          ),
+          end: new Date(
+            new Date(customRangeState.end).setHours(23, 59, 59, 999)
+          ),
+        }
+      : getPeriodRange(period, referenceDate);
+    const { start, end } = activeRange;
 
     if (isDemo) {
       Promise.resolve().then(() => {
@@ -238,7 +272,7 @@ export function useTrackerPeriodData(
     return () => {
       active = false;
     };
-  }, [isDemo, period, referenceDate]);
+  }, [customRangeState, isDemo, period, referenceDate]);
 
   const deleteTransaction = useCallback(
     async (id: string) => {
@@ -291,6 +325,8 @@ export function useTrackerPeriodData(
     setPeriod,
     referenceDate,
     setReferenceDate,
+    customRange: customRangeState,
+    setCustomRange,
     categories,
     transactions,
     loading,

@@ -41,6 +41,64 @@ export async function GET(
   });
 }
 
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+
+  try {
+    const body = await request.json();
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const color =
+      typeof body.color === "string" && body.color ? body.color : undefined;
+
+    if (!name) {
+      return NextResponse.json(
+        { error: "Nama kategori wajib diisi." },
+        { status: 400 }
+      );
+    }
+
+    const updates: { name: string; color?: string } = { name };
+    if (color) updates.color = color;
+
+    const { error } = await supabase
+      .from("categories")
+      .update(updates)
+      .eq("id", id)
+      .eq("user_id", user.id);
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    if (color) {
+      await supabase
+        .from("categories")
+        .update({ color })
+        .eq("parent_id", id)
+        .eq("user_id", user.id);
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json(
+      { error: "Gagal memperbarui kategori." },
+      { status: 500 }
+    );
+  }
+}
+
 export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> }

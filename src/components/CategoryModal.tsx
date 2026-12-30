@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, Trash2, Plus, Loader2 } from "lucide-react";
+import { X, Trash2, Plus, Loader2, Pencil, Check } from "lucide-react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   createDemoId,
@@ -57,6 +57,13 @@ export function CategoryModal({
     useState<PendingDeleteTarget | null>(null);
   const [subInputs, setSubInputs] = useState<Record<string, string>>({});
   const [addingSubFor, setAddingSubFor] = useState<string | null>(null);
+  const [editingCat, setEditingCat] = useState<{
+    id: string;
+    name: string;
+    color: string;
+    isRoot: boolean;
+  } | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
@@ -243,6 +250,81 @@ export function CategoryModal({
     }
   }
 
+  async function handleSaveEdit() {
+    if (!editingCat) return;
+    setError(null);
+    const trimmed = editingCat.name.trim();
+    if (!trimmed) {
+      setError("Nama kategori wajib diisi.");
+      return;
+    }
+
+    setSavingEdit(true);
+    try {
+      if (isDemoUser(userId)) {
+        const updatedCats = getDemoCategories().map((c) => {
+          if (c.id === editingCat.id) {
+            return {
+              ...c,
+              name: trimmed,
+              color: editingCat.isRoot ? editingCat.color : c.color,
+            };
+          }
+          if (editingCat.isRoot && c.parent_id === editingCat.id) {
+            return { ...c, color: editingCat.color };
+          }
+          return c;
+        });
+        saveDemoCategories(updatedCats);
+        const catMap = new Map(updatedCats.map((c) => [c.id, c]));
+        saveDemoTransactions(
+          getDemoTransactions().map((tx) => {
+            if (!tx.category_id) return tx;
+            const c = catMap.get(tx.category_id);
+            return c
+              ? {
+                  ...tx,
+                  category: {
+                    id: c.id,
+                    parent_id: c.parent_id,
+                    name: c.name,
+                    color: c.color,
+                    icon: c.icon,
+                    type: c.type,
+                  },
+                }
+              : tx;
+          })
+        );
+        setEditingCat(null);
+        onUpdated();
+        return;
+      }
+
+      const res = await fetch(`/api/categories/${editingCat.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmed,
+          ...(editingCat.isRoot ? { color: editingCat.color } : {}),
+        }),
+      });
+
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        setError(json?.error ?? "Gagal memperbarui kategori.");
+        return;
+      }
+
+      setEditingCat(null);
+      onUpdated();
+    } catch {
+      setError("Gagal memperbarui kategori.");
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
   const rootCategories = categories.filter(
     (c) => c.type === type && c.parent_id === null
   );
@@ -346,50 +428,186 @@ export function CategoryModal({
 
               return (
                 <div key={cat.id} className="px-3.5 py-3 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="h-3 w-3 rounded-full shrink-0"
-                        style={{ backgroundColor: cat.color }}
-                      />
-                      <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-                        {cat.name}
-                      </span>
+                  {editingCat?.id === cat.id ? (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={editingCat.name}
+                          onChange={(e) =>
+                            setEditingCat({
+                              ...editingCat,
+                              name: e.target.value,
+                            })
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              handleSaveEdit();
+                            }
+                          }}
+                          className="flex-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                        />
+                        <button
+                          type="button"
+                          disabled={savingEdit}
+                          onClick={handleSaveEdit}
+                          className="p-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer"
+                          title="Simpan"
+                        >
+                          {savingEdit ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Check className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingCat(null)}
+                          className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+                          title="Batal"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {PRESET_COLORS.map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() =>
+                              setEditingCat({ ...editingCat, color: preset })
+                            }
+                            className={`h-5 w-5 rounded-full border-2 transition cursor-pointer ${
+                              editingCat.color === preset
+                                ? "border-zinc-900 dark:border-white scale-110"
+                                : "border-transparent"
+                            }`}
+                            style={{ backgroundColor: preset }}
+                          />
+                        ))}
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      disabled={deletingId === cat.id}
-                      onClick={() => handleRequestDelete(cat)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/40 cursor-pointer"
-                      title="Hapus kategori"
-                    >
-                      {deletingId === cat.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Trash2 className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
+                  ) : (
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="h-3 w-3 rounded-full shrink-0"
+                          style={{ backgroundColor: cat.color }}
+                        />
+                        <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+                          {cat.name}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingCat({
+                              id: cat.id,
+                              name: cat.name,
+                              color: cat.color,
+                              isRoot: true,
+                            })
+                          }
+                          className="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)] cursor-pointer"
+                          title="Edit kategori"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingId === cat.id}
+                          onClick={() => handleRequestDelete(cat)}
+                          className="p-1.5 rounded-lg text-zinc-400 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/40 cursor-pointer"
+                          title="Hapus kategori"
+                        >
+                          {deletingId === cat.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                   {children.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pl-5">
-                      {children.map((sub) => (
-                        <span
-                          key={sub.id}
-                          className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-[#f2efe8] dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
-                        >
-                          {sub.name}
-                          <button
-                            type="button"
-                            disabled={deletingId === sub.id}
-                            onClick={() => handleRequestDelete(sub)}
-                            className="text-zinc-400 hover:text-orange-700 cursor-pointer"
-                            title="Hapus sub-kategori"
+                      {children.map((sub) =>
+                        editingCat?.id === sub.id ? (
+                          <span
+                            key={sub.id}
+                            className="inline-flex items-center gap-1 rounded-md border border-[var(--primary)] bg-[var(--background)] px-1.5 py-0.5"
                           >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </span>
-                      ))}
+                            <input
+                              type="text"
+                              value={editingCat.name}
+                              onChange={(e) =>
+                                setEditingCat({
+                                  ...editingCat,
+                                  name: e.target.value,
+                                })
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  handleSaveEdit();
+                                }
+                              }}
+                              className="w-28 text-xs bg-transparent focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              disabled={savingEdit}
+                              onClick={handleSaveEdit}
+                              className="text-[var(--primary)] cursor-pointer"
+                              title="Simpan"
+                            >
+                              <Check className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingCat(null)}
+                              className="text-[var(--muted-foreground)] cursor-pointer"
+                              title="Batal"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </span>
+                        ) : (
+                          <span
+                            key={sub.id}
+                            className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-[#f2efe8] dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                          >
+                            <span>{sub.name}</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditingCat({
+                                  id: sub.id,
+                                  name: sub.name,
+                                  color: sub.color,
+                                  isRoot: false,
+                                })
+                              }
+                              className="text-zinc-400 hover:text-[var(--foreground)] cursor-pointer ml-0.5"
+                              title="Edit sub-kategori"
+                            >
+                              <Pencil className="h-2.5 w-2.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deletingId === sub.id}
+                              onClick={() => handleRequestDelete(sub)}
+                              className="text-zinc-400 hover:text-orange-700 cursor-pointer"
+                              title="Hapus sub-kategori"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </span>
+                        )
+                      )}
                     </div>
                   )}
 
