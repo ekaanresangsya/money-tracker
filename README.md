@@ -40,6 +40,7 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
 - **Backend & Auth:** Supabase (`@supabase/supabase-js`, `@supabase/ssr`) + Row Level Security (RLS) via Server API Routes
 - **Grafik & Ikon:** Recharts, Lucide React
 - **Export Laporan:** SheetJS (`xlsx`), jsPDF (`jspdf`, `jspdf-autotable`)
+- **Analytics & Monitoring:** Vercel Analytics (`@vercel/analytics/next`), Vercel Speed Insights (`@vercel/speed-insights/next`)
 
 ---
 
