@@ -11,6 +11,7 @@ import {
   AlertCircle,
   CheckCircle2,
 } from "lucide-react";
+import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 
 function LoginForm() {
   const router = useRouter();
@@ -146,6 +147,19 @@ function LoginForm() {
               : "Masuk"}
           </button>
         </form>
+
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-[var(--border)]" />
+          <span className="text-[11px] uppercase tracking-wider text-[var(--muted-foreground)]">
+            atau
+          </span>
+          <div className="h-px flex-1 bg-[var(--border)]" />
+        </div>
+
+        <GoogleAuthButton
+          label="Masuk dengan Google"
+          onError={(msg) => setError(msg)}
+        />
 
         <p className="text-center text-xs text-[var(--muted-foreground)] mt-6">
           Belum punya akun?{" "}

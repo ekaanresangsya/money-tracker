@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Flame, Mail, Lock, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -167,6 +168,19 @@ export default function RegisterPage() {
               : "Daftar"}
           </button>
         </form>
+
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-[var(--border)]" />
+          <span className="text-[11px] uppercase tracking-wider text-[var(--muted-foreground)]">
+            atau
+          </span>
+          <div className="h-px flex-1 bg-[var(--border)]" />
+        </div>
+
+        <GoogleAuthButton
+          label="Daftar dengan Google"
+          onError={(msg) => setError(msg)}
+        />
 
         <p className="text-center text-xs text-[var(--muted-foreground)] mt-6">
           Sudah punya akun?{" "}
