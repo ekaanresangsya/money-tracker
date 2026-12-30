@@ -21,7 +21,7 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
   - Pengelola kategori kustom untuk menambah/menghapus kategori, warna, dan sub-kategori.
   - Kategori & sub-kategori bawaan otomatis dibuat saat user baru mendaftar (`on_auth_user_created`).
 - **Halaman Terpisah dengan Bottom Navigation**
-  - **Overview (`/dashboard`):** Filter periode **Harian**, **Mingguan**, **Bulanan**, dan **Tahunan**, kartu ringkasan (Total Pemasukan, Total Pengeluaran, Selisih Bersih), **Grafik Tren Arus Kas (*Time-Series*)**, **Bar Chart** per kategori, dan **Donut Chart** proporsi persentase per kategori.
+  - **Overview (`/dashboard`):** Filter periode **Harian**, **Mingguan**, **Bulanan**, dan **Tahunan** (pilihan tab periode terakhir otomatis tersimpan di browser), kartu ringkasan (Total Pemasukan, Total Pengeluaran, Selisih Bersih), **Grafik Tren Arus Kas (*Time-Series*)**, **Bar Chart** per kategori, dan **Donut Chart** proporsi persentase per kategori.
   - **Transaksi (`/transactions`):** Daftar riwayat transaksi responsif (mobile-friendly), pencarian catatan/kategori, filter tipe, edit/hapus transaksi, serta **Export ke Excel (`.xlsx`) dan PDF (`.pdf`)**.
 - **Progressive Web App (PWA)**
   - Dilengkapi Web App Manifest (`/manifest.webmanifest`), Service Worker ([public/sw.js](public/sw.js)), dan ikon Android (`192x192`, `512x512`) serta iOS (`apple-touch-icon.png`) agar dapat di-install ke *home screen* HP.
