@@ -13,7 +13,7 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
   - Seluruh query database dan autentikasi berjalan **di sisi server** melalui Next.js API Route Handlers (`/api/auth/*`, `/api/transactions/*`, `/api/categories/*`) sehingga endpoint REST Supabase tidak terekspos di tab Network browser, tetap dilindungi **Row Level Security (RLS)** di Postgres.
   - Indikator loading berkelanjutan saat proses login/redirect dan **shimmer skeleton loading** saat memuat data.
 - **Pencatatan Transaksi Lengkap (Tanggal & Jam)**
-  - Catat pengeluaran (`expense`) dan pemasukan (`income`) dengan tanggal dan jam spesifik (`occurred_at`), nominal, serta catatan opsional.
+  - Catat pengeluaran (`expense`) dan pemasukan (`income`) dengan tanggal dan jam spesifik (`occurred_at`), input nominal dengan pemisah ribuan otomatis, pemilih kategori & sub-kategori terpadu (*expand/collapse* dan pencarian), serta catatan *multi-line*.
   - Tombol **Catat** yang menonjol di tengah menu bawah untuk akses cepat satu tangan di perangkat mobile.
 - **Kategori & Sub-Kategori Fleksibel**
   - Menggunakan 1 tabel `categories` dengan relasi `parent_id` (self-referencing).

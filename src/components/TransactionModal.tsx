@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { X, Loader2 } from "lucide-react";
+import {
+  X,
+  Loader2,
+  ChevronDown,
+  ChevronRight,
+  Check,
+  Search,
+} from "lucide-react";
 import { toLocalDateTimeInputValue } from "@/lib/format";
 import type {
   Category,
@@ -18,14 +25,22 @@ interface TransactionModalProps {
   editingTransaction?: TransactionWithCategory | null;
 }
 
+function formatThousand(digits: string): string {
+  if (!digits) return "";
+  return new Intl.NumberFormat("id-ID").format(Number(digits));
+}
+
 export function TransactionModal({
   isOpen,
   onClose,
   onSaved,
   categories,
-  userId,
   editingTransaction,
 }: TransactionModalProps) {
+  const initialDigits = editingTransaction
+    ? String(Math.round(Number(editingTransaction.amount)))
+    : "";
+
   const initialCategory = editingTransaction?.category_id
     ? categories.find((c) => c.id === editingTransaction.category_id)
     : undefined;
@@ -33,14 +48,16 @@ export function TransactionModal({
   const [type, setType] = useState<TransactionType>(
     editingTransaction?.type ?? "expense"
   );
-  const [amount, setAmount] = useState<string>(
-    editingTransaction ? String(editingTransaction.amount) : ""
+  const [amountDigits, setAmountDigits] = useState<string>(initialDigits);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>(
+    editingTransaction?.category_id ?? ""
   );
-  const [rootCategoryId, setRootCategoryId] = useState<string>(
-    initialCategory?.parent_id ?? initialCategory?.id ?? ""
-  );
-  const [subCategoryId, setSubCategoryId] = useState<string>(
-    initialCategory?.parent_id ? initialCategory.id : ""
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [categorySearch, setCategorySearch] = useState("");
+  const [expandedParents, setExpandedParents] = useState<
+    Record<string, boolean>
+  >(() =>
+    initialCategory?.parent_id ? { [initialCategory.parent_id]: true } : {}
   );
   const [occurredAt, setOccurredAt] = useState<string>(
     editingTransaction
@@ -56,22 +73,40 @@ export function TransactionModal({
   const rootCategories = categories.filter(
     (c) => c.type === type && c.parent_id === null
   );
-  const resolvedRootCategoryId =
-    rootCategories.find((c) => c.id === rootCategoryId)?.id ??
-    rootCategories[0]?.id ??
-    "";
 
-  const childCategories = categories.filter(
-    (c) => c.parent_id === resolvedRootCategoryId
+  const validSelectedCategory = categories.find(
+    (c) => c.id === selectedCategoryId && c.type === type
   );
-  const resolvedSubCategoryId =
-    childCategories.find((c) => c.id === subCategoryId)?.id ?? "";
+  const resolvedCategoryId =
+    validSelectedCategory?.id ?? rootCategories[0]?.id ?? "";
+
+  const resolvedCategory = categories.find((c) => c.id === resolvedCategoryId);
+  const resolvedParent = resolvedCategory?.parent_id
+    ? categories.find((c) => c.id === resolvedCategory.parent_id)
+    : undefined;
+
+  const selectedLabel = resolvedCategory
+    ? resolvedParent
+      ? `${resolvedParent.name} • ${resolvedCategory.name}`
+      : resolvedCategory.name
+    : "Tanpa Kategori";
+  const selectedColor =
+    resolvedParent?.color ?? resolvedCategory?.color ?? "#64748b";
+
+  function handleAmountChange(raw: string) {
+    const digitsOnly = raw.replace(/\D/g, "");
+    setAmountDigits(digitsOnly);
+  }
+
+  function toggleExpand(parentId: string) {
+    setExpandedParents((prev) => ({ ...prev, [parentId]: !prev[parentId] }));
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    const parsedAmount = Number(amount);
+    const parsedAmount = Number(amountDigits);
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       setError("Nominal harus lebih dari 0.");
       return;
@@ -87,7 +122,7 @@ export function TransactionModal({
       const payload = {
         type,
         amount: parsedAmount,
-        category_id: resolvedSubCategoryId || resolvedRootCategoryId || null,
+        category_id: resolvedCategoryId || null,
         occurred_at: new Date(occurredAt).toISOString(),
         note: note.trim() || null,
       };
@@ -121,7 +156,7 @@ export function TransactionModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-      <div className="w-full max-w-md rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-6">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-6">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-base font-semibold">
             {editingTransaction ? "Edit Transaksi" : "Catat Transaksi"}
@@ -147,8 +182,9 @@ export function TransactionModal({
               type="button"
               onClick={() => {
                 setType("expense");
-                setRootCategoryId("");
-                setSubCategoryId("");
+                setSelectedCategoryId("");
+                setCategorySearch("");
+                setPickerOpen(false);
               }}
               className={`py-2 rounded-md text-xs font-semibold transition cursor-pointer ${
                 type === "expense"
@@ -162,8 +198,9 @@ export function TransactionModal({
               type="button"
               onClick={() => {
                 setType("income");
-                setRootCategoryId("");
-                setSubCategoryId("");
+                setSelectedCategoryId("");
+                setCategorySearch("");
+                setPickerOpen(false);
               }}
               className={`py-2 rounded-md text-xs font-semibold transition cursor-pointer ${
                 type === "income"
@@ -175,68 +212,184 @@ export function TransactionModal({
             </button>
           </div>
 
+          {/* Nominal dengan pemisah ribuan otomatis */}
           <div>
             <label className="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
               Nominal (Rp)
             </label>
-            <input
-              type="number"
-              min="1"
-              step="any"
-              required
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="Contoh: 25000"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-            />
+            <div className="relative">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--muted-foreground)]">
+                Rp
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                required
+                value={formatThousand(amountDigits)}
+                onChange={(e) => handleAmountChange(e.target.value)}
+                placeholder="25.000"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+              />
+            </div>
           </div>
 
+          {/* Kategori & Sub-Kategori terpadu (Expand / Collapse) */}
           <div>
             <label className="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
               Kategori
             </label>
-            <select
-              value={resolvedRootCategoryId}
-              onChange={(e) => {
-                setRootCategoryId(e.target.value);
-                setSubCategoryId("");
-              }}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+            <button
+              type="button"
+              onClick={() => setPickerOpen((prev) => !prev)}
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm flex items-center justify-between gap-2 hover:bg-[var(--muted)]/50 transition cursor-pointer"
             >
-              {rootCategories.length === 0 ? (
-                <option value="">Tanpa Kategori</option>
-              ) : (
-                rootCategories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))
-              )}
-            </select>
-          </div>
+              <span className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className="h-3 w-3 rounded-full shrink-0"
+                  style={{ backgroundColor: selectedColor }}
+                />
+                <span className="truncate font-medium">{selectedLabel}</span>
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 text-[var(--muted-foreground)] transition-transform shrink-0 ${
+                  pickerOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
 
-          {childCategories.length > 0 && (
-            <div>
-              <label className="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
-                Sub-Kategori{" "}
-                <span className="text-xs font-normal opacity-75">
-                  (Opsional)
-                </span>
-              </label>
-              <select
-                value={resolvedSubCategoryId}
-                onChange={(e) => setSubCategoryId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-              >
-                <option value="">Hanya Kategori (Tanpa Sub-Kategori)</option>
-                {childCategories.map((sub) => (
-                  <option key={sub.id} value={sub.id}>
-                    {sub.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+            {pickerOpen && (
+              <div className="mt-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+                <div className="p-2 border-b border-[var(--border)] bg-[var(--card)]">
+                  <div className="relative">
+                    <Search className="h-3.5 w-3.5 text-[var(--muted-foreground)] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={categorySearch}
+                      onChange={(e) => setCategorySearch(e.target.value)}
+                      placeholder="Cari kategori atau sub-kategori..."
+                      className="w-full pl-8 pr-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                    />
+                  </div>
+                </div>
+
+                <div className="max-h-52 overflow-y-auto divide-y divide-[var(--border)]">
+                  {(() => {
+                    const q = categorySearch.trim().toLowerCase();
+                    const visibleRoots = rootCategories.filter((cat) => {
+                      if (!q) return true;
+                      if (cat.name.toLowerCase().includes(q)) return true;
+                      return categories.some(
+                        (c) =>
+                          c.parent_id === cat.id &&
+                          c.name.toLowerCase().includes(q)
+                      );
+                    });
+
+                    if (visibleRoots.length === 0) {
+                      return (
+                        <p className="p-3 text-xs text-center text-[var(--muted-foreground)]">
+                          {q
+                            ? "Kategori tidak ditemukan."
+                            : "Belum ada kategori."}
+                        </p>
+                      );
+                    }
+
+                    return visibleRoots.map((cat) => {
+                      const allChildren = categories.filter(
+                        (c) => c.parent_id === cat.id
+                      );
+                      const rootMatch =
+                        !q || cat.name.toLowerCase().includes(q);
+                      const matchingChildren = q
+                        ? allChildren.filter((c) =>
+                            c.name.toLowerCase().includes(q)
+                          )
+                        : allChildren;
+                      const shownChildren = rootMatch
+                        ? allChildren
+                        : matchingChildren;
+                      const isExpanded =
+                        Boolean(expandedParents[cat.id]) ||
+                        (Boolean(q) && matchingChildren.length > 0);
+                      const isRootSelected = resolvedCategoryId === cat.id;
+
+                      return (
+                        <div key={cat.id}>
+                          <div className="flex items-center justify-between hover:bg-[var(--muted)]/60 transition">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedCategoryId(cat.id);
+                                setCategorySearch("");
+                                setPickerOpen(false);
+                              }}
+                              className="flex-1 px-3 py-2 text-left text-xs font-medium flex items-center gap-2.5 cursor-pointer"
+                            >
+                              <span
+                                className="h-2.5 w-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: cat.color }}
+                              />
+                              <span className="flex-1 truncate">
+                                {cat.name}
+                              </span>
+                              {isRootSelected && (
+                                <Check className="h-3.5 w-3.5 text-[var(--primary)] shrink-0" />
+                              )}
+                            </button>
+
+                            {allChildren.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => toggleExpand(cat.id)}
+                                aria-label={`Tampilkan sub-kategori ${cat.name}`}
+                                className="min-w-[56px] self-stretch px-4 py-2.5 border-l border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)] flex items-center justify-center gap-1 transition cursor-pointer"
+                              >
+                                <span className="text-[11px] font-medium">
+                                  {allChildren.length}
+                                </span>
+                                {isExpanded ? (
+                                  <ChevronDown className="h-4 w-4" />
+                                ) : (
+                                  <ChevronRight className="h-4 w-4" />
+                                )}
+                              </button>
+                            )}
+                          </div>
+
+                          {shownChildren.length > 0 && isExpanded && (
+                            <div className="bg-[var(--muted)]/35 border-t border-[var(--border)] divide-y divide-[var(--border)]/60">
+                              {shownChildren.map((sub) => {
+                                const isSubSelected =
+                                  resolvedCategoryId === sub.id;
+                                return (
+                                  <button
+                                    key={sub.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedCategoryId(sub.id);
+                                      setCategorySearch("");
+                                      setPickerOpen(false);
+                                    }}
+                                    className="w-full pl-8 pr-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[var(--muted)] transition cursor-pointer"
+                                  >
+                                    <span className="truncate">{sub.name}</span>
+                                    {isSubSelected && (
+                                      <Check className="h-3.5 w-3.5 text-[var(--primary)] shrink-0" />
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
+              </div>
+            )}
+          </div>
 
           <div>
             <label className="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
@@ -251,16 +404,17 @@ export function TransactionModal({
             />
           </div>
 
+          {/* Catatan multi-line */}
           <div>
             <label className="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">
               Catatan (Opsional)
             </label>
-            <input
-              type="text"
+            <textarea
+              rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Contoh: Makan siang nasi padang"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+              placeholder="Contoh: Makan siang nasi padang&#10;Tambah es teh manis"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
             />
           </div>
 

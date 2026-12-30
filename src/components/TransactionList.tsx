@@ -78,7 +78,7 @@ export function TransactionList({
                   </span>
                 </div>
                 {tx.note && (
-                  <p className="text-xs text-[var(--muted-foreground)] break-words mt-0.5">
+                  <p className="text-xs text-[var(--muted-foreground)] break-words whitespace-pre-line mt-0.5">
                     {tx.note}
                   </p>
                 )}
