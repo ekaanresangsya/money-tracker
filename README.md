@@ -9,7 +9,7 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
 ## Fitur Utama
 
 - **Autentikasi & Keamanan Server-Side**
-  - Registrasi (`/register`), Login (`/login`) dengan email/password maupun **Google OAuth**, notifikasi konfirmasi setelah verifikasi email, callback verifikasi (`/auth/callback`), dan proteksi rute melalui [src/proxy.ts](src/proxy.ts).
+  - Autentikasi menggunakan **Google OAuth** di `/login` (`/register` otomatis dialihkan ke `/login`), callback di `/auth/callback`, dan proteksi rute melalui [src/proxy.ts](src/proxy.ts).
   - Seluruh query database dan autentikasi berjalan **di sisi server** melalui Next.js API Route Handlers (`/api/auth/*`, `/api/transactions/*`, `/api/categories/*`) sehingga endpoint REST Supabase tidak terekspos di tab Network browser, tetap dilindungi **Row Level Security (RLS)** di Postgres.
   - Indikator loading berkelanjutan saat proses login/redirect dan **shimmer skeleton loading** saat memuat data.
 - **Pencatatan Transaksi Lengkap (Tanggal & Jam)**
@@ -97,7 +97,7 @@ Buka [http://localhost:3000](http://localhost:3000) di browser, lalu daftar akun
 │   │   ├── manifest.ts             # Web App Manifest PWA
 │   │   ├── icon.svg                # Favicon custom
 │   │   ├── api/
-│   │   │   ├── auth/               # Login, register, logout, google server routes
+│   │   │   ├── auth/               # Google OAuth & logout server routes
 │   │   │   ├── categories/         # CRUD kategori server routes
 │   │   │   ├── preferences/        # Simpan & muat preferensi user di database
 │   │   │   └── transactions/       # CRUD transaksi server routes
