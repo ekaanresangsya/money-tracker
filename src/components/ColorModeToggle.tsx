@@ -1,12 +1,8 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { Sun, Moon, Monitor } from "lucide-react";
-
-const MODE_KEY = "money-tracker:color-mode";
-const MODE_EVENT = "money-tracker:color-mode-change";
-
-type ColorMode = "light" | "dark" | "system";
+import type { ColorMode } from "@/types/database";
 
 const OPTIONS: { id: ColorMode; label: string; icon: typeof Sun }[] = [
   { id: "light", label: "Mode Terang", icon: Sun },
@@ -14,41 +10,20 @@ const OPTIONS: { id: ColorMode; label: string; icon: typeof Sun }[] = [
   { id: "system", label: "Ikuti Sistem", icon: Monitor },
 ];
 
-function subscribeMode(cb: () => void) {
-  window.addEventListener("storage", cb);
-  window.addEventListener(MODE_EVENT, cb);
-  return () => {
-    window.removeEventListener("storage", cb);
-    window.removeEventListener(MODE_EVENT, cb);
-  };
-}
-
-function getModeSnapshot(): ColorMode {
-  try {
-    const val = window.localStorage.getItem(MODE_KEY);
-    if (val === "light" || val === "dark" || val === "system") return val;
-  } catch {
-    // ignore
-  }
-  return "system";
-}
-
-function getServerModeSnapshot(): ColorMode {
-  return "system";
-}
-
 function applyColorMode(mode: ColorMode) {
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const isDark = mode === "dark" || (mode === "system" && prefersDark);
   document.documentElement.classList.toggle("dark", isDark);
 }
 
-export function ColorModeToggle() {
-  const mode = useSyncExternalStore(
-    subscribeMode,
-    getModeSnapshot,
-    getServerModeSnapshot
-  );
+interface ColorModeToggleProps {
+  initialMode?: ColorMode;
+}
+
+export function ColorModeToggle({
+  initialMode = "system",
+}: ColorModeToggleProps) {
+  const [mode, setMode] = useState<ColorMode>(initialMode);
 
   useEffect(() => {
     applyColorMode(mode);
@@ -61,12 +36,14 @@ export function ColorModeToggle() {
   }, [mode]);
 
   function selectMode(next: ColorMode) {
-    try {
-      window.localStorage.setItem(MODE_KEY, next);
-      window.dispatchEvent(new Event(MODE_EVENT));
-    } catch {
+    setMode(next);
+    fetch("/api/preferences", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ color_mode: next }),
+    }).catch(() => {
       // ignore
-    }
+    });
   }
 
   return (

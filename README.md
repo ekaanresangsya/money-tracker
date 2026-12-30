@@ -22,10 +22,10 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
   - Kategori & sub-kategori bawaan otomatis dibuat saat user baru mendaftar (`on_auth_user_created`).
 - **Desain Modern (OKLCh Design Tokens & Theme Presets)**
   - Menggunakan sistem token warna **OKLCh** (`--background`, `--card`, `--muted`, `--border`, `--primary`, `--chart-income`, `--chart-expense`) di Tailwind CSS v4 (mendukung Light & Dark Mode otomatis).
-  - Dilengkapi **Theme Preset Switcher** (*Amber*, *Ocean*, *Forest*, *Berry*) dan pengalih mode **Light / Dark / Follow System** yang tersimpan di browser.
+  - Dilengkapi **Theme Preset Switcher** (*Amber*, *Ocean*, *Forest*, *Berry*) dan pengalih mode **Light / Dark / Follow System** yang tersimpan di database (`user_preferences`) sehingga sinkron di semua perangkat.
   - Layout responsif: **Sidebar kiri** di desktop (`lg+`) dan **Bottom Navigation Bar** dengan tombol tengah **Catat** di perangkat mobile.
 - **Halaman Terpisah dengan Bottom Navigation**
-  - **Overview (`/dashboard`):** Filter periode **Harian**, **Mingguan**, **Bulanan**, dan **Tahunan** (pilihan tab periode terakhir otomatis tersimpan di browser), kartu ringkasan (Total Pemasukan, Total Pengeluaran, Selisih Bersih), **Grafik Tren Arus Kas (*Time-Series*)**, **Bar Chart** per kategori, dan **Donut Chart** proporsi persentase per kategori.
+  - **Overview (`/dashboard`):** Filter periode **Harian**, **Mingguan**, **Bulanan**, dan **Tahunan** (pilihan tab periode terakhir otomatis tersimpan di database), kartu ringkasan (Total Pemasukan, Total Pengeluaran, Selisih Bersih), **Grafik Tren Arus Kas (*Time-Series*)**, **Bar Chart** per kategori, dan **Donut Chart** proporsi persentase per kategori.
   - **Transaksi (`/transactions`):** Daftar riwayat transaksi responsif (mobile-friendly), pencarian catatan/kategori, filter tipe, edit/hapus transaksi, serta **Export ke Excel (`.xlsx`) dan PDF (`.pdf`)**.
 - **Progressive Web App (PWA)**
   - Dilengkapi Web App Manifest (`/manifest.webmanifest`), Service Worker ([public/sw.js](public/sw.js)), dan ikon Android (`192x192`, `512x512`) serta iOS (`apple-touch-icon.png`) agar dapat di-install ke *home screen* HP.
@@ -89,15 +89,17 @@ Buka [http://localhost:3000](http://localhost:3000) di browser, lalu daftar akun
 ├── supabase/
 │   ├── schema.sql                  # Skema database, RLS, dan trigger seed kategori
 │   └── migrations/
-│       └── 001_parent_categories.sql
+│       ├── 001_parent_categories.sql
+│       └── 002_user_preferences.sql
 ├── src/
 │   ├── proxy.ts                    # Proteksi rute & refresh session Supabase (Next.js 16)
 │   ├── app/
 │   │   ├── manifest.ts             # Web App Manifest PWA
 │   │   ├── icon.svg                # Favicon custom
 │   │   ├── api/
-│   │   │   ├── auth/               # Login, register, logout server routes
+│   │   │   ├── auth/               # Login, register, logout, google server routes
 │   │   │   ├── categories/         # CRUD kategori server routes
+│   │   │   ├── preferences/        # Simpan & muat preferensi user di database
 │   │   │   └── transactions/       # CRUD transaksi server routes
 │   │   ├── login/page.tsx
 │   │   ├── register/page.tsx

@@ -17,18 +17,21 @@ import type {
   Category,
   TransactionType,
   TransactionWithCategory,
+  UserPreferences,
 } from "@/types/database";
 
 interface TransactionsClientProps {
   userId: string;
   userEmail: string;
   initialCategories: Category[];
+  initialPreferences: UserPreferences;
 }
 
 export function TransactionsClient({
   userId,
   userEmail,
   initialCategories,
+  initialPreferences,
 }: TransactionsClientProps) {
   const {
     period,
@@ -44,7 +47,11 @@ export function TransactionsClient({
     totalIncome,
     totalExpense,
     netBalance,
-  } = useTrackerPeriodData(userId, initialCategories);
+  } = useTrackerPeriodData(
+    userId,
+    initialCategories,
+    initialPreferences.last_period
+  );
 
   const [typeFilter, setTypeFilter] = useState<"all" | TransactionType>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -74,6 +81,7 @@ export function TransactionsClient({
       userId={userId}
       userEmail={userEmail}
       categories={categories}
+      preferences={initialPreferences}
       isTxModalOpen={isTxModalOpen}
       editingTx={editingTx}
       isCatModalOpen={isCatModalOpen}

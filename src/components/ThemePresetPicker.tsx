@@ -1,60 +1,37 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
+import type { ThemePreset } from "@/types/database";
 
-const THEME_KEY = "money-tracker:theme-preset";
-const THEME_EVENT = "money-tracker:theme-change";
-
-const PRESETS = [
+const PRESETS: { id: ThemePreset; label: string; swatch: string }[] = [
   { id: "amber", label: "Amber", swatch: "#ea580c" },
   { id: "ocean", label: "Ocean", swatch: "#0284c7" },
   { id: "forest", label: "Forest", swatch: "#15803d" },
   { id: "berry", label: "Berry", swatch: "#be185d" },
-] as const;
+];
 
-type PresetId = (typeof PRESETS)[number]["id"];
-
-function subscribeTheme(cb: () => void) {
-  window.addEventListener("storage", cb);
-  window.addEventListener(THEME_EVENT, cb);
-  return () => {
-    window.removeEventListener("storage", cb);
-    window.removeEventListener(THEME_EVENT, cb);
-  };
+interface ThemePresetPickerProps {
+  initialPreset?: ThemePreset;
 }
 
-function getThemeSnapshot(): PresetId {
-  try {
-    const val = window.localStorage.getItem(THEME_KEY);
-    if (PRESETS.some((p) => p.id === val)) return val as PresetId;
-  } catch {
-    // ignore
-  }
-  return "amber";
-}
-
-function getServerThemeSnapshot(): PresetId {
-  return "amber";
-}
-
-export function ThemePresetPicker() {
-  const active = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    getServerThemeSnapshot
-  );
+export function ThemePresetPicker({
+  initialPreset = "amber",
+}: ThemePresetPickerProps) {
+  const [active, setActive] = useState<ThemePreset>(initialPreset);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", active);
   }, [active]);
 
-  function selectPreset(id: PresetId) {
-    try {
-      window.localStorage.setItem(THEME_KEY, id);
-      window.dispatchEvent(new Event(THEME_EVENT));
-    } catch {
+  function selectPreset(id: ThemePreset) {
+    setActive(id);
+    fetch("/api/preferences", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ theme_preset: id }),
+    }).catch(() => {
       // ignore
-    }
+    });
   }
 
   return (

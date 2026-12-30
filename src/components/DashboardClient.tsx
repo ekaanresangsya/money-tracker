@@ -17,18 +17,20 @@ import {
   SummaryCardsSkeleton,
   ChartsSkeleton,
 } from "@/components/Skeletons";
-import type { Category } from "@/types/database";
+import type { Category, UserPreferences } from "@/types/database";
 
 interface DashboardClientProps {
   userId: string;
   userEmail: string;
   initialCategories: Category[];
+  initialPreferences: UserPreferences;
 }
 
 export function DashboardClient({
   userId,
   userEmail,
   initialCategories,
+  initialPreferences,
 }: DashboardClientProps) {
   const {
     period,
@@ -43,7 +45,11 @@ export function DashboardClient({
     totalIncome,
     totalExpense,
     netBalance,
-  } = useTrackerPeriodData(userId, initialCategories);
+  } = useTrackerPeriodData(
+    userId,
+    initialCategories,
+    initialPreferences.last_period
+  );
 
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [isCatModalOpen, setIsCatModalOpen] = useState(false);
@@ -53,6 +59,7 @@ export function DashboardClient({
       userId={userId}
       userEmail={userEmail}
       categories={categories}
+      preferences={initialPreferences}
       isTxModalOpen={isTxModalOpen}
       editingTx={null}
       isCatModalOpen={isCatModalOpen}

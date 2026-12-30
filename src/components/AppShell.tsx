@@ -14,12 +14,17 @@ import { TransactionModal } from "@/components/TransactionModal";
 import { CategoryModal } from "@/components/CategoryModal";
 import { ThemePresetPicker } from "@/components/ThemePresetPicker";
 import { ColorModeToggle } from "@/components/ColorModeToggle";
-import type { Category, TransactionWithCategory } from "@/types/database";
+import type {
+  Category,
+  TransactionWithCategory,
+  UserPreferences,
+} from "@/types/database";
 
 interface AppShellProps {
   userId: string;
   userEmail: string;
   categories: Category[];
+  preferences: UserPreferences;
   isTxModalOpen: boolean;
   editingTx: TransactionWithCategory | null;
   isCatModalOpen: boolean;
@@ -36,6 +41,7 @@ export function AppShell({
   userId,
   userEmail,
   categories,
+  preferences,
   isTxModalOpen,
   editingTx,
   isCatModalOpen,
@@ -128,14 +134,14 @@ export function AppShell({
             <span className="text-[11px] font-medium text-[var(--muted-foreground)]">
               Tampilan
             </span>
-            <ColorModeToggle />
+            <ColorModeToggle initialMode={preferences.color_mode} />
           </div>
 
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-[var(--muted-foreground)]">
               Tema Warna
             </span>
-            <ThemePresetPicker />
+            <ThemePresetPicker initialPreset={preferences.theme_preset} />
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-1">
@@ -172,8 +178,8 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <ColorModeToggle />
-            <ThemePresetPicker />
+            <ColorModeToggle initialMode={preferences.color_mode} />
+            <ThemePresetPicker initialPreset={preferences.theme_preset} />
             <button
               type="button"
               onClick={onOpenCatModal}

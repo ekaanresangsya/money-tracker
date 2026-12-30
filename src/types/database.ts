@@ -2,6 +2,16 @@ export type TransactionType = "expense" | "income";
 
 export type PeriodFilter = "daily" | "weekly" | "monthly" | "yearly";
 
+export type ThemePreset = "amber" | "ocean" | "forest" | "berry";
+
+export type ColorMode = "light" | "dark" | "system";
+
+export interface UserPreferences {
+  last_period: PeriodFilter;
+  theme_preset: ThemePreset;
+  color_mode: ColorMode;
+}
+
 export interface Category {
   id: string;
   user_id: string;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getPeriodRange } from "@/lib/format";
 import type {
   Category,
@@ -8,46 +8,12 @@ import type {
   TransactionWithCategory,
 } from "@/types/database";
 
-const PERIOD_STORAGE_KEY = "money-tracker:period";
-const PERIOD_CHANGE_EVENT = "money-tracker:period-change";
-const VALID_PERIODS: PeriodFilter[] = ["daily", "weekly", "monthly", "yearly"];
-
-function isPeriodFilter(value: string | null): value is PeriodFilter {
-  return value !== null && (VALID_PERIODS as string[]).includes(value);
-}
-
-function subscribePeriod(callback: () => void): () => void {
-  window.addEventListener("storage", callback);
-  window.addEventListener(PERIOD_CHANGE_EVENT, callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(PERIOD_CHANGE_EVENT, callback);
-  };
-}
-
-function getPeriodSnapshot(): PeriodFilter {
-  try {
-    const stored = window.localStorage.getItem(PERIOD_STORAGE_KEY);
-    return isPeriodFilter(stored) ? stored : "monthly";
-  } catch {
-    return "monthly";
-  }
-}
-
-function getServerPeriodSnapshot(): PeriodFilter {
-  return "monthly";
-}
-
 export function useTrackerPeriodData(
   _userId: string,
-  initialCategories: Category[]
+  initialCategories: Category[],
+  initialPeriod: PeriodFilter = "monthly"
 ) {
-  const period = useSyncExternalStore(
-    subscribePeriod,
-    getPeriodSnapshot,
-    getServerPeriodSnapshot
-  );
-
+  const [periodState, setPeriodState] = useState<PeriodFilter>(initialPeriod);
   const [referenceDateState, setReferenceDateState] = useState<Date>(
     () => new Date()
   );
@@ -57,16 +23,19 @@ export function useTrackerPeriodData(
   );
   const [loading, setLoading] = useState(true);
 
+  const period = periodState;
   const referenceDate = referenceDateState;
 
   const setPeriod = useCallback((next: PeriodFilter) => {
     setLoading(true);
-    try {
-      window.localStorage.setItem(PERIOD_STORAGE_KEY, next);
-      window.dispatchEvent(new Event(PERIOD_CHANGE_EVENT));
-    } catch {
-      // Ignore storage errors in restricted environments
-    }
+    setPeriodState(next);
+    fetch("/api/preferences", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ last_period: next }),
+    }).catch(() => {
+      // Ignore network error for background preference sync
+    });
   }, []);
 
   const setReferenceDate = useCallback((next: Date) => {

@@ -3,13 +3,15 @@ import { loadTrackerPageData } from "@/lib/supabase/tracker-server";
 import { TransactionsClient } from "@/components/TransactionsClient";
 
 async function TransactionsContent() {
-  const { userId, userEmail, categories } = await loadTrackerPageData();
+  const { userId, userEmail, categories, preferences } =
+    await loadTrackerPageData();
 
   return (
     <TransactionsClient
       userId={userId}
       userEmail={userEmail}
       initialCategories={categories}
+      initialPreferences={preferences}
     />
   );
 }

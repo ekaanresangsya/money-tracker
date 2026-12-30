@@ -51,9 +51,19 @@ create index if not exists idx_transactions_user_occurred
 create index if not exists idx_transactions_user_category
   on public.transactions (user_id, category_id);
 
+-- 2b. Tabel Preferensi User (periode terakhir, tema warna, mode terang/gelap)
+create table if not exists public.user_preferences (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  last_period text not null default 'monthly' check (last_period in ('daily', 'weekly', 'monthly', 'yearly')),
+  theme_preset text not null default 'amber' check (theme_preset in ('amber', 'ocean', 'forest', 'berry')),
+  color_mode text not null default 'system' check (color_mode in ('light', 'dark', 'system')),
+  updated_at timestamptz not null default now()
+);
+
 -- 3. Row Level Security (RLS)
 alter table public.categories enable row level security;
 alter table public.transactions enable row level security;
+alter table public.user_preferences enable row level security;
 
 drop policy if exists "Users can view own categories" on public.categories;
 create policy "Users can view own categories"
@@ -97,6 +107,22 @@ create policy "Users can delete own transactions"
   on public.transactions for delete
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can view own preferences" on public.user_preferences;
+create policy "Users can view own preferences"
+  on public.user_preferences for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert own preferences" on public.user_preferences;
+create policy "Users can insert own preferences"
+  on public.user_preferences for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update own preferences" on public.user_preferences;
+create policy "Users can update own preferences"
+  on public.user_preferences for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 -- 4. Auto-update updated_at
 create or replace function public.set_updated_at()
 returns trigger
@@ -111,6 +137,12 @@ $$;
 drop trigger if exists trg_transactions_updated_at on public.transactions;
 create trigger trg_transactions_updated_at
   before update on public.transactions
+  for each row
+  execute function public.set_updated_at();
+
+drop trigger if exists trg_user_preferences_updated_at on public.user_preferences;
+create trigger trg_user_preferences_updated_at
+  before update on public.user_preferences
   for each row
   execute function public.set_updated_at();
 
