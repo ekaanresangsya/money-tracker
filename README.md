@@ -1,27 +1,30 @@
 # Money Tracker
 
-Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js** dan **Supabase**.
+Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js** dan **Supabase**, dengan dukungan **PWA (Progressive Web App)** agar dapat dipasang di *home screen* HP.
 
-> **Catatan:** Project ini di-generate oleh AI sebagai asisten pengembangan, termasuk struktur kode, skema database Supabase, serta komponen antarmuka.
+> **Catatan:** Project ini di-generate oleh AI sebagai asisten pengembangan, termasuk struktur kode, skema database Supabase, API routes, serta komponen antarmuka.
 
 ---
 
 ## Fitur Utama
 
-- **Autentikasi Supabase**
+- **Autentikasi & Keamanan Server-Side**
   - Registrasi (`/register`), Login (`/login`), callback verifikasi (`/auth/callback`), dan proteksi rute melalui [src/proxy.ts](src/proxy.ts).
+  - Seluruh query database dan autentikasi berjalan **di sisi server** melalui Next.js API Route Handlers (`/api/auth/*`, `/api/transactions/*`, `/api/categories/*`) sehingga endpoint REST Supabase tidak terekspos di tab Network browser, tetap dilindungi **Row Level Security (RLS)** di Postgres.
+  - Indikator loading berkelanjutan saat proses login/redirect dan **shimmer skeleton loading** saat memuat data.
 - **Pencatatan Transaksi Lengkap (Tanggal & Jam)**
   - Catat pengeluaran (`expense`) dan pemasukan (`income`) dengan tanggal dan jam spesifik (`occurred_at`), nominal, serta catatan opsional.
+  - Tombol **Catat** yang menonjol di tengah menu bawah untuk akses cepat satu tangan di perangkat mobile.
 - **Kategori & Sub-Kategori Fleksibel**
   - Menggunakan 1 tabel `categories` dengan relasi `parent_id` (self-referencing).
   - Pengguna bebas memilih kategori utama saja atau memilih hingga ke sub-kategori.
   - Pengelola kategori kustom untuk menambah/menghapus kategori, warna, dan sub-kategori.
   - Kategori & sub-kategori bawaan otomatis dibuat saat user baru mendaftar (`on_auth_user_created`).
-- **Dashboard Overview & Grafik**
-  - Filter periode **Harian**, **Mingguan**, **Bulanan**, dan **Tahunan** lengkap dengan navigasi periode sebelumnya/berikutnya.
-  - Kartu ringkasan **Total Pemasukan**, **Total Pengeluaran**, dan **Selisih Bersih**.
-  - **Bar Chart** perbandingan pengeluaran & pemasukan per kategori utama dan **Donut Chart** proporsi persentase per kategori.
-  - Riwayat transaksi dengan pencarian dan filter tipe.
+- **Halaman Terpisah dengan Bottom Navigation**
+  - **Overview (`/dashboard`):** Filter periode **Harian**, **Mingguan**, **Bulanan**, dan **Tahunan**, kartu ringkasan (Total Pemasukan, Total Pengeluaran, Selisih Bersih), **Grafik Tren Arus Kas (*Time-Series*)**, **Bar Chart** per kategori, dan **Donut Chart** proporsi persentase per kategori.
+  - **Transaksi (`/transactions`):** Daftar riwayat transaksi responsif (mobile-friendly), pencarian catatan/kategori, filter tipe, edit/hapus transaksi, serta **Export ke Excel (`.xlsx`) dan PDF (`.pdf`)**.
+- **Progressive Web App (PWA)**
+  - Dilengkapi Web App Manifest (`/manifest.webmanifest`), Service Worker ([public/sw.js](public/sw.js)), dan ikon Android (`192x192`, `512x512`) serta iOS (`apple-touch-icon.png`) agar dapat di-install ke *home screen* HP.
 
 ---
 
@@ -30,8 +33,9 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
 - **Framework:** Next.js 16 (App Router, Turbopack)
 - **Bahasa:** TypeScript
 - **Styling:** Tailwind CSS v4
-- **Backend & Auth:** Supabase (`@supabase/supabase-js`, `@supabase/ssr`) + Row Level Security (RLS)
+- **Backend & Auth:** Supabase (`@supabase/supabase-js`, `@supabase/ssr`) + Row Level Security (RLS) via Server API Routes
 - **Grafik & Ikon:** Recharts, Lucide React
+- **Export Laporan:** SheetJS (`xlsx`), jsPDF (`jspdf`, `jspdf-autotable`)
 
 ---
 
@@ -72,6 +76,11 @@ Buka [http://localhost:3000](http://localhost:3000) di browser, lalu daftar akun
 ## Struktur Utama
 
 ```text
+├── public/
+│   ├── sw.js                       # Service Worker PWA (network-first + static cache)
+│   ├── pwa-192x192.png
+│   ├── pwa-512x512.png
+│   └── apple-touch-icon.png
 ├── supabase/
 │   ├── schema.sql                  # Skema database, RLS, dan trigger seed kategori
 │   └── migrations/
@@ -79,17 +88,32 @@ Buka [http://localhost:3000](http://localhost:3000) di browser, lalu daftar akun
 ├── src/
 │   ├── proxy.ts                    # Proteksi rute & refresh session Supabase (Next.js 16)
 │   ├── app/
+│   │   ├── manifest.ts             # Web App Manifest PWA
+│   │   ├── icon.svg                # Favicon custom
+│   │   ├── api/
+│   │   │   ├── auth/               # Login, register, logout server routes
+│   │   │   ├── categories/         # CRUD kategori server routes
+│   │   │   └── transactions/       # CRUD transaksi server routes
 │   │   ├── login/page.tsx
 │   │   ├── register/page.tsx
 │   │   ├── auth/callback/route.ts
-│   │   └── dashboard/page.tsx
+│   │   ├── dashboard/              # Halaman Overview & Grafik
+│   │   └── transactions/           # Halaman Daftar Transaksi & Export
 │   ├── components/
+│   │   ├── AppShell.tsx            # Header, Bottom Navigation Bar, & Modals
+│   │   ├── PeriodBar.tsx           # Filter periode (Harian/Mingguan/Bulanan/Tahunan)
 │   │   ├── DashboardClient.tsx
-│   │   ├── OverviewCharts.tsx
+│   │   ├── TransactionsClient.tsx
+│   │   ├── OverviewCharts.tsx      # Tren Arus Kas, Bar Chart, & Donut Chart
 │   │   ├── TransactionList.tsx
 │   │   ├── TransactionModal.tsx
-│   │   └── CategoryModal.tsx
+│   │   ├── CategoryModal.tsx
+│   │   ├── Skeletons.tsx           # Shimmer skeleton loading
+│   │   └── PwaRegister.tsx
+│   ├── hooks/
+│   │   └── useTrackerPeriodData.ts
 │   ├── lib/
+│   │   ├── export.ts               # Utilitas export Excel & PDF
 │   │   ├── format.ts
 │   │   └── supabase/
 │   └── types/
