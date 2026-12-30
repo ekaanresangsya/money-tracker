@@ -2,6 +2,8 @@
 
 Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js** dan **Supabase**, dengan dukungan **PWA (Progressive Web App)** agar dapat dipasang di *home screen* HP.
 
+**Live Preview:** [https://money-tracker-vert-eight.vercel.app/](https://money-tracker-vert-eight.vercel.app/)
+
 > **Catatan:** Project ini di-generate oleh AI sebagai asisten pengembangan, termasuk struktur kode, skema database Supabase, API routes, serta komponen antarmuka.
 
 ---
