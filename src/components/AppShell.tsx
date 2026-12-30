@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Flame,
+  Wallet,
   Plus,
   Tags,
   LogOut,
@@ -73,7 +73,7 @@ export function AppShell({
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-[var(--card)] border-r border-[var(--border)] z-30">
         <div className="p-5 border-b border-[var(--border)] flex items-center gap-3">
           <div className="h-9 w-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shadow-xs shrink-0">
-            <Flame className="h-5 w-5" />
+            <Wallet className="h-5 w-5" />
           </div>
           <div className="min-w-0">
             <h1 className="text-sm font-bold tracking-tight truncate">
@@ -173,7 +173,7 @@ export function AppShell({
         <div className="px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="h-8 w-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
-              <Flame className="h-4 w-4" />
+              <Wallet className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <h1 className="text-sm font-bold tracking-tight leading-tight">

@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Flame, AlertCircle, Play, Loader2 } from "lucide-react";
+import { Wallet, AlertCircle, Play, Loader2 } from "lucide-react";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 
 function LoginContent() {
@@ -40,7 +40,7 @@ function LoginContent() {
       <div className="w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-xl p-8">
         <div className="flex flex-col items-center text-center mb-8">
           <div className="h-12 w-12 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center mb-4 shadow-xs">
-            <Flame className="h-6 w-6" />
+            <Wallet className="h-6 w-6" />
           </div>
           <h1 className="text-xl font-bold tracking-tight">Money Tracker</h1>
           <p className="text-xs text-[var(--muted-foreground)] mt-1.5">
