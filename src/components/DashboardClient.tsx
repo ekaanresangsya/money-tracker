@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import {
   TrendingUp,
@@ -9,16 +9,24 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { formatCurrency, formatPeriodLabel } from "@/lib/format";
+import {
+  getDemoBudgets,
+  getDemoPreferences,
+  isDemoUser,
+} from "@/lib/demo-store";
 import { useTrackerPeriodData } from "@/hooks/useTrackerPeriodData";
 import { AppShell } from "@/components/AppShell";
 import { PeriodBar } from "@/components/PeriodBar";
 import { OverviewCharts } from "@/components/OverviewCharts";
+import { BudgetSection } from "@/components/BudgetSection";
+import { BudgetModal } from "@/components/BudgetModal";
 import {
   SummaryCardsSkeleton,
   ChartsSkeleton,
 } from "@/components/Skeletons";
 import type {
   Category,
+  CategoryBudget,
   TransactionWithCategory,
   UserPreferences,
 } from "@/types/database";
@@ -27,6 +35,7 @@ interface DashboardClientProps {
   userId: string;
   userEmail: string;
   initialCategories: Category[];
+  initialBudgets: CategoryBudget[];
   initialPreferences: UserPreferences;
   initialTransactions?: TransactionWithCategory[];
   initialMonthlyTransactions?: TransactionWithCategory[];
@@ -36,6 +45,7 @@ export function DashboardClient({
   userId,
   userEmail,
   initialCategories,
+  initialBudgets,
   initialPreferences,
   initialTransactions,
   initialMonthlyTransactions,
@@ -47,6 +57,7 @@ export function DashboardClient({
     setReferenceDate,
     categories,
     transactions,
+    monthlyTransactions,
     loading,
     fetchCategories,
     fetchTransactions,
@@ -64,8 +75,31 @@ export function DashboardClient({
     initialMonthlyTransactions
   );
 
+  const [budgets, setBudgets] = useState<CategoryBudget[]>(() =>
+    isDemoUser(userId) ? getDemoBudgets() : initialBudgets
+  );
+  const [overallLimit, setOverallLimit] = useState<number | null>(() =>
+    isDemoUser(userId)
+      ? getDemoPreferences().monthly_budget_limit
+      : initialPreferences.monthly_budget_limit
+  );
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [isCatModalOpen, setIsCatModalOpen] = useState(false);
+  const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
+
+  const fetchBudgets = useCallback(async () => {
+    if (isDemoUser(userId)) {
+      setBudgets(getDemoBudgets());
+      return;
+    }
+    const res = await fetch("/api/budgets", { cache: "no-store" });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.data) {
+        setBudgets(json.data as CategoryBudget[]);
+      }
+    }
+  }, [userId]);
 
   return (
     <AppShell
@@ -181,6 +215,17 @@ export function DashboardClient({
             </div>
           </section>
 
+          {/* Budgets */}
+          <BudgetSection
+            categories={categories}
+            budgets={budgets}
+            monthlyTransactions={monthlyTransactions}
+            monthlyTotalExpense={monthlyTotalExpense}
+            overallMonthlyLimit={overallLimit}
+            referenceDate={referenceDate}
+            onOpenManage={() => setIsBudgetModalOpen(true)}
+          />
+
           {/* Charts */}
           <section>
             <OverviewCharts
@@ -191,6 +236,19 @@ export function DashboardClient({
             />
           </section>
         </>
+      )}
+
+      {isBudgetModalOpen && (
+        <BudgetModal
+          isOpen={isBudgetModalOpen}
+          onClose={() => setIsBudgetModalOpen(false)}
+          onSaved={fetchBudgets}
+          onOverallSaved={setOverallLimit}
+          categories={categories}
+          budgets={budgets}
+          overallMonthlyLimit={overallLimit}
+          userId={userId}
+        />
       )}
 
       {/* Quick link to Transactions page */}

@@ -7,6 +7,7 @@ async function DashboardContent() {
     userId,
     userEmail,
     categories,
+    budgets,
     preferences,
     initialTransactions,
     initialMonthlyTransactions,
@@ -17,6 +18,7 @@ async function DashboardContent() {
       userId={userId}
       userEmail={userEmail}
       initialCategories={categories}
+      initialBudgets={budgets}
       initialPreferences={preferences}
       initialTransactions={initialTransactions}
       initialMonthlyTransactions={initialMonthlyTransactions}

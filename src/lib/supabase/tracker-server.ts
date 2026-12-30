@@ -2,10 +2,11 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { DEMO_CATEGORIES, DEMO_USER_ID } from "@/lib/demo-data";
+import { DEMO_BUDGETS, DEMO_CATEGORIES, DEMO_USER_ID } from "@/lib/demo-data";
 import { getPeriodRange } from "@/lib/format";
 import type {
   Category,
+  CategoryBudget,
   TransactionWithCategory,
   UserPreferences,
 } from "@/types/database";
@@ -14,6 +15,7 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   last_period: "monthly",
   theme_preset: "amber",
   color_mode: "system",
+  monthly_budget_limit: null,
 };
 
 export async function loadTrackerPageData(): Promise<{
@@ -21,6 +23,7 @@ export async function loadTrackerPageData(): Promise<{
   userEmail: string;
   isDemo: boolean;
   categories: Category[];
+  budgets: CategoryBudget[];
   preferences: UserPreferences;
   initialTransactions?: TransactionWithCategory[];
   initialMonthlyTransactions?: TransactionWithCategory[];
@@ -41,24 +44,33 @@ export async function loadTrackerPageData(): Promise<{
         userEmail: "Mode Demo (Lokal)",
         isDemo: true,
         categories: DEMO_CATEGORIES,
-        preferences: DEFAULT_PREFERENCES,
+        budgets: DEMO_BUDGETS,
+        preferences: {
+          ...DEFAULT_PREFERENCES,
+          monthly_budget_limit: 3000000,
+        },
       };
     }
     redirect("/login");
   }
 
-  const [{ data: initialCategories }, { data: prefData }] = await Promise.all([
-    supabase
-      .from("categories")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("name", { ascending: true }),
-    supabase
-      .from("user_preferences")
-      .select("last_period, theme_preset, color_mode")
-      .eq("user_id", user.id)
-      .maybeSingle(),
-  ]);
+  const [{ data: initialCategories }, { data: prefData }, { data: budgetData }] =
+    await Promise.all([
+      supabase
+        .from("categories")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("name", { ascending: true }),
+      supabase
+        .from("user_preferences")
+        .select("last_period, theme_preset, color_mode, monthly_budget_limit")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("category_budgets")
+        .select("*")
+        .eq("user_id", user.id),
+    ]);
 
   let categories = initialCategories;
 
@@ -119,6 +131,7 @@ export async function loadTrackerPageData(): Promise<{
     userEmail: user.email ?? "",
     isDemo: false,
     categories: (categories ?? []) as Category[],
+    budgets: (budgetData ?? []) as CategoryBudget[],
     preferences,
     initialTransactions,
     initialMonthlyTransactions,

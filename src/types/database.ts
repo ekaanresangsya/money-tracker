@@ -10,6 +10,15 @@ export interface UserPreferences {
   last_period: PeriodFilter;
   theme_preset: ThemePreset;
   color_mode: ColorMode;
+  monthly_budget_limit: number | null;
+}
+
+export interface CategoryBudget {
+  id: string;
+  user_id: string;
+  category_id: string;
+  monthly_limit: number;
+  updated_at: string;
 }
 
 export interface Category {

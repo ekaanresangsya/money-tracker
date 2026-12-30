@@ -45,6 +45,19 @@ create table if not exists public.transactions (
   updated_at timestamptz not null default now()
 );
 
+-- 2c. Tabel Anggaran Bulanan per Kategori
+create table if not exists public.category_budgets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  category_id uuid not null references public.categories(id) on delete cascade,
+  monthly_limit numeric(14, 2) not null check (monthly_limit > 0),
+  updated_at timestamptz not null default now(),
+  unique (user_id, category_id)
+);
+
+create index if not exists idx_category_budgets_user
+  on public.category_budgets (user_id);
+
 create index if not exists idx_transactions_user_occurred
   on public.transactions (user_id, occurred_at desc);
 
@@ -57,13 +70,28 @@ create table if not exists public.user_preferences (
   last_period text not null default 'monthly' check (last_period in ('daily', 'weekly', 'monthly', 'yearly')),
   theme_preset text not null default 'amber' check (theme_preset in ('amber', 'ocean', 'forest', 'berry')),
   color_mode text not null default 'system' check (color_mode in ('light', 'dark', 'system')),
+  monthly_budget_limit numeric(14, 2) check (monthly_budget_limit is null or monthly_budget_limit > 0),
   updated_at timestamptz not null default now()
 );
+
+-- 2c. Tabel Anggaran Bulanan per Kategori
+create table if not exists public.category_budgets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  category_id uuid not null references public.categories(id) on delete cascade,
+  monthly_limit numeric(14, 2) not null check (monthly_limit > 0),
+  updated_at timestamptz not null default now(),
+  unique (user_id, category_id)
+);
+
+create index if not exists idx_category_budgets_user
+  on public.category_budgets (user_id);
 
 -- 3. Row Level Security (RLS)
 alter table public.categories enable row level security;
 alter table public.transactions enable row level security;
 alter table public.user_preferences enable row level security;
+alter table public.category_budgets enable row level security;
 
 drop policy if exists "Users can view own categories" on public.categories;
 create policy "Users can view own categories"
@@ -123,6 +151,27 @@ create policy "Users can update own preferences"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can view own budgets" on public.category_budgets;
+create policy "Users can view own budgets"
+  on public.category_budgets for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert own budgets" on public.category_budgets;
+create policy "Users can insert own budgets"
+  on public.category_budgets for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update own budgets" on public.category_budgets;
+create policy "Users can update own budgets"
+  on public.category_budgets for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete own budgets" on public.category_budgets;
+create policy "Users can delete own budgets"
+  on public.category_budgets for delete
+  using (auth.uid() = user_id);
+
 -- 4. Auto-update updated_at
 create or replace function public.set_updated_at()
 returns trigger
@@ -143,6 +192,12 @@ create trigger trg_transactions_updated_at
 drop trigger if exists trg_user_preferences_updated_at on public.user_preferences;
 create trigger trg_user_preferences_updated_at
   before update on public.user_preferences
+  for each row
+  execute function public.set_updated_at();
+
+drop trigger if exists trg_category_budgets_updated_at on public.category_budgets;
+create trigger trg_category_budgets_updated_at
+  before update on public.category_budgets
   for each row
   execute function public.set_updated_at();
 

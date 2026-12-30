@@ -329,6 +329,7 @@ export function useTrackerPeriodData(
     setCustomRange,
     categories,
     transactions,
+    monthlyTransactions,
     loading,
     fetchCategories,
     fetchTransactions,

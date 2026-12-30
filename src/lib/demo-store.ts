@@ -1,10 +1,12 @@
 import {
+  DEMO_BUDGETS,
   DEMO_CATEGORIES,
   DEMO_USER_ID,
   buildDemoTransactions,
 } from "@/lib/demo-data";
 import type {
   Category,
+  CategoryBudget,
   TransactionWithCategory,
   UserPreferences,
 } from "@/types/database";
@@ -12,6 +14,7 @@ import type {
 const TX_KEY = "money-tracker:demo-transactions";
 const CAT_KEY = "money-tracker:demo-categories";
 const PREF_KEY = "money-tracker:demo-preferences";
+const BUDGET_KEY = "money-tracker:demo-budgets";
 
 export function createDemoId(prefix: string): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -68,6 +71,7 @@ export function getDemoPreferences(): UserPreferences {
     last_period: "monthly",
     theme_preset: "amber",
     color_mode: "system",
+    monthly_budget_limit: 3000000,
   };
   try {
     const raw = window.localStorage.getItem(PREF_KEY);
@@ -82,6 +86,25 @@ export function saveDemoPreferences(patch: Partial<UserPreferences>): void {
   try {
     const next = { ...getDemoPreferences(), ...patch };
     window.localStorage.setItem(PREF_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+}
+
+export function getDemoBudgets(): CategoryBudget[] {
+  try {
+    const raw = window.localStorage.getItem(BUDGET_KEY);
+    if (raw) return JSON.parse(raw) as CategoryBudget[];
+    window.localStorage.setItem(BUDGET_KEY, JSON.stringify(DEMO_BUDGETS));
+  } catch {
+    // ignore
+  }
+  return DEMO_BUDGETS;
+}
+
+export function saveDemoBudgets(budgets: CategoryBudget[]): void {
+  try {
+    window.localStorage.setItem(BUDGET_KEY, JSON.stringify(budgets));
   } catch {
     // ignore
   }

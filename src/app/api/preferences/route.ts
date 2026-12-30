@@ -15,6 +15,7 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   last_period: "monthly",
   theme_preset: "amber",
   color_mode: "system",
+  monthly_budget_limit: null,
 };
 
 export async function GET() {
@@ -29,7 +30,7 @@ export async function GET() {
 
   const { data } = await supabase
     .from("user_preferences")
-    .select("last_period, theme_preset, color_mode")
+    .select("last_period, theme_preset, color_mode, monthly_budget_limit")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -60,6 +61,15 @@ export async function PATCH(request: Request) {
     }
     if (VALID_MODES.includes(body.color_mode)) {
       updates.color_mode = body.color_mode;
+    }
+    if (body.monthly_budget_limit === null) {
+      updates.monthly_budget_limit = null;
+    } else if (
+      body.monthly_budget_limit !== undefined &&
+      Number.isFinite(Number(body.monthly_budget_limit)) &&
+      Number(body.monthly_budget_limit) > 0
+    ) {
+      updates.monthly_budget_limit = Number(body.monthly_budget_limit);
     }
 
     if (Object.keys(updates).length === 0) {

@@ -1,8 +1,18 @@
-import type { Category, TransactionWithCategory } from "@/types/database";
+import type {
+  Category,
+  CategoryBudget,
+  TransactionWithCategory,
+} from "@/types/database";
 
 const NOW_ISO = new Date().toISOString();
 
 export const DEMO_USER_ID = "demo-user";
+
+export const DEMO_BUDGETS: CategoryBudget[] = [
+  { id: "demo-bgt-makan", user_id: DEMO_USER_ID, category_id: "demo-cat-makan", monthly_limit: 1000000, updated_at: NOW_ISO },
+  { id: "demo-bgt-transport", user_id: DEMO_USER_ID, category_id: "demo-cat-transport", monthly_limit: 300000, updated_at: NOW_ISO },
+  { id: "demo-bgt-tagihan", user_id: DEMO_USER_ID, category_id: "demo-cat-tagihan", monthly_limit: 650000, updated_at: NOW_ISO },
+];
 
 export const DEMO_CATEGORIES: Category[] = [
   { id: "demo-cat-makan", user_id: DEMO_USER_ID, parent_id: null, name: "Makanan & Minuman", type: "expense", color: "#f97316", icon: "utensils", created_at: NOW_ISO },
