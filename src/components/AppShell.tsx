@@ -14,6 +14,7 @@ import { TransactionModal } from "@/components/TransactionModal";
 import { CategoryModal } from "@/components/CategoryModal";
 import { ThemePresetPicker } from "@/components/ThemePresetPicker";
 import { ColorModeToggle } from "@/components/ColorModeToggle";
+import { isDemoUser } from "@/lib/demo-store";
 import type {
   Category,
   TransactionWithCategory,
@@ -62,6 +63,7 @@ export function AppShell({
     router.refresh();
   }
 
+  const isDemo = isDemoUser(userId);
   const isDashboard = pathname.startsWith("/dashboard");
   const isTransactions = pathname.startsWith("/transactions");
 
@@ -134,14 +136,20 @@ export function AppShell({
             <span className="text-[11px] font-medium text-[var(--muted-foreground)]">
               Tampilan
             </span>
-            <ColorModeToggle initialMode={preferences.color_mode} />
+            <ColorModeToggle
+              initialMode={preferences.color_mode}
+              isDemo={isDemo}
+            />
           </div>
 
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium text-[var(--muted-foreground)]">
               Tema Warna
             </span>
-            <ThemePresetPicker initialPreset={preferences.theme_preset} />
+            <ThemePresetPicker
+              initialPreset={preferences.theme_preset}
+              isDemo={isDemo}
+            />
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-1">
@@ -178,8 +186,14 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <ColorModeToggle initialMode={preferences.color_mode} />
-            <ThemePresetPicker initialPreset={preferences.theme_preset} />
+            <ColorModeToggle
+              initialMode={preferences.color_mode}
+              isDemo={isDemo}
+            />
+            <ThemePresetPicker
+              initialPreset={preferences.theme_preset}
+              isDemo={isDemo}
+            />
             <button
               type="button"
               onClick={onOpenCatModal}
@@ -203,6 +217,21 @@ export function AppShell({
       {/* Main Content */}
       <main className="flex-1 lg:pl-64 pb-28 lg:pb-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+          {isDemo && (
+            <div className="rounded-xl bg-[var(--primary)]/10 border border-[var(--primary)]/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-[var(--foreground)]">
+                <strong>Mode Demo:</strong> Data contoh tersimpan sementara di
+                browser. Masuk dengan Google untuk menyimpan ke cloud.
+              </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="font-semibold text-[var(--primary)] underline underline-offset-4 cursor-pointer"
+              >
+                Masuk dengan Google
+              </button>
+            </div>
+          )}
           {children}
         </div>
       </main>

@@ -12,6 +12,7 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
 
 - **Autentikasi & Keamanan Server-Side**
   - Autentikasi menggunakan **Google OAuth** di `/login` (`/register` otomatis dialihkan ke `/login`), callback di `/auth/callback`, dan proteksi rute melalui [src/proxy.ts](src/proxy.ts).
+  - Tersedia **Mode Demo (Tanpa Login)** di `/login` dengan data contoh realistis yang tersimpan lokal di browser (`localStorage`), sehingga pengunjung dapat mencoba seluruh fitur tanpa perlu membuat akun.
   - Seluruh query database dan autentikasi berjalan **di sisi server** melalui Next.js API Route Handlers (`/api/auth/*`, `/api/transactions/*`, `/api/categories/*`) sehingga endpoint REST Supabase tidak terekspos di tab Network browser, tetap dilindungi **Row Level Security (RLS)** di Postgres.
   - Indikator loading berkelanjutan saat proses login/redirect dan **shimmer skeleton loading** saat memuat data.
 - **Pencatatan Transaksi Lengkap (Tanggal & Jam)**
@@ -99,7 +100,7 @@ Buka [http://localhost:3000](http://localhost:3000) di browser, lalu daftar akun
 │   │   ├── manifest.ts             # Web App Manifest PWA
 │   │   ├── icon.svg                # Favicon custom
 │   │   ├── api/
-│   │   │   ├── auth/               # Google OAuth & logout server routes
+│   │   │   ├── auth/               # Google OAuth, demo, & logout server routes
 │   │   │   ├── categories/         # CRUD kategori server routes
 │   │   │   ├── preferences/        # Simpan & muat preferensi user di database
 │   │   │   └── transactions/       # CRUD transaksi server routes

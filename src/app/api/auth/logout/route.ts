@@ -4,5 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function POST() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  return NextResponse.json({ ok: true });
+  const response = NextResponse.json({ ok: true });
+  response.cookies.delete("demo_mode");
+  return response;
 }

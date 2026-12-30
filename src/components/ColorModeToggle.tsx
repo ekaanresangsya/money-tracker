@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Sun, Moon, Monitor } from "lucide-react";
+import { saveDemoPreferences } from "@/lib/demo-store";
 import type { ColorMode } from "@/types/database";
 
 const OPTIONS: { id: ColorMode; label: string; icon: typeof Sun }[] = [
@@ -18,10 +19,12 @@ function applyColorMode(mode: ColorMode) {
 
 interface ColorModeToggleProps {
   initialMode?: ColorMode;
+  isDemo?: boolean;
 }
 
 export function ColorModeToggle({
   initialMode = "system",
+  isDemo = false,
 }: ColorModeToggleProps) {
   const [mode, setMode] = useState<ColorMode>(initialMode);
 
@@ -37,6 +40,10 @@ export function ColorModeToggle({
 
   function selectMode(next: ColorMode) {
     setMode(next);
+    if (isDemo) {
+      saveDemoPreferences({ color_mode: next });
+      return;
+    }
     fetch("/api/preferences", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },

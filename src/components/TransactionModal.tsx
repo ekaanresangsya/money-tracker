@@ -10,6 +10,12 @@ import {
   Search,
 } from "lucide-react";
 import { DateTimePicker } from "@/components/DateTimePicker";
+import {
+  createDemoId,
+  getDemoTransactions,
+  isDemoUser,
+  saveDemoTransactions,
+} from "@/lib/demo-store";
 import type {
   Category,
   TransactionType,
@@ -35,6 +41,7 @@ export function TransactionModal({
   onClose,
   onSaved,
   categories,
+  userId,
   editingTransaction,
 }: TransactionModalProps) {
   const initialDigits = editingTransaction
@@ -119,6 +126,50 @@ export function TransactionModal({
         occurred_at: occurredAtDate.toISOString(),
         note: note.trim() || null,
       };
+
+      if (isDemoUser(userId)) {
+        const all = getDemoTransactions();
+        const cat = categories.find((c) => c.id === payload.category_id) ?? null;
+        const nowIso = new Date().toISOString();
+        const catSnapshot = cat
+          ? {
+              id: cat.id,
+              parent_id: cat.parent_id,
+              name: cat.name,
+              color: cat.color,
+              icon: cat.icon,
+              type: cat.type,
+            }
+          : null;
+
+        if (editingTransaction) {
+          const updated = all.map((tx) =>
+            tx.id === editingTransaction.id
+              ? {
+                  ...tx,
+                  ...payload,
+                  updated_at: nowIso,
+                  category: catSnapshot,
+                }
+              : tx
+          );
+          saveDemoTransactions(updated);
+        } else {
+          const newTx: TransactionWithCategory = {
+            id: createDemoId("demo-tx"),
+            user_id: userId,
+            ...payload,
+            created_at: nowIso,
+            updated_at: nowIso,
+            category: catSnapshot,
+          };
+          saveDemoTransactions([newTx, ...all]);
+        }
+
+        onSaved();
+        onClose();
+        return;
+      }
 
       const res = editingTransaction
         ? await fetch(`/api/transactions/${editingTransaction.id}`, {

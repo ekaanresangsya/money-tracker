@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { saveDemoPreferences } from "@/lib/demo-store";
 import type { ThemePreset } from "@/types/database";
 
 const PRESETS: { id: ThemePreset; label: string; swatch: string }[] = [
@@ -12,10 +13,12 @@ const PRESETS: { id: ThemePreset; label: string; swatch: string }[] = [
 
 interface ThemePresetPickerProps {
   initialPreset?: ThemePreset;
+  isDemo?: boolean;
 }
 
 export function ThemePresetPicker({
   initialPreset = "amber",
+  isDemo = false,
 }: ThemePresetPickerProps) {
   const [active, setActive] = useState<ThemePreset>(initialPreset);
 
@@ -25,6 +28,10 @@ export function ThemePresetPicker({
 
   function selectPreset(id: ThemePreset) {
     setActive(id);
+    if (isDemo) {
+      saveDemoPreferences({ theme_preset: id });
+      return;
+    }
     fetch("/api/preferences", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },

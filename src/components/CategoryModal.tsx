@@ -2,6 +2,12 @@
 
 import { useState } from "react";
 import { X, Trash2, Plus, Loader2 } from "lucide-react";
+import {
+  createDemoId,
+  getDemoCategories,
+  isDemoUser,
+  saveDemoCategories,
+} from "@/lib/demo-store";
 import type { Category, TransactionType } from "@/types/database";
 
 const PRESET_COLORS = [
@@ -51,6 +57,24 @@ export function CategoryModal({
 
     setSaving(true);
     try {
+      if (isDemoUser(userId)) {
+        const current = getDemoCategories();
+        const newCat: Category = {
+          id: createDemoId("demo-cat"),
+          user_id: userId,
+          parent_id: null,
+          name: trimmed,
+          type,
+          color,
+          icon: "tag",
+          created_at: new Date().toISOString(),
+        };
+        saveDemoCategories([...current, newCat]);
+        setName("");
+        onUpdated();
+        return;
+      }
+
       const res = await fetch("/api/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -82,6 +106,15 @@ export function CategoryModal({
     setError(null);
     setDeletingId(id);
     try {
+      if (isDemoUser(userId)) {
+        const current = getDemoCategories().filter(
+          (c) => c.id !== id && c.parent_id !== id
+        );
+        saveDemoCategories(current);
+        onUpdated();
+        return;
+      }
+
       const res = await fetch(`/api/categories/${id}`, { method: "DELETE" });
       if (!res.ok) {
         const json = await res.json().catch(() => null);
@@ -103,6 +136,24 @@ export function CategoryModal({
 
     setAddingSubFor(parentCategory.id);
     try {
+      if (isDemoUser(userId)) {
+        const current = getDemoCategories();
+        const newSub: Category = {
+          id: createDemoId("demo-sub"),
+          user_id: userId,
+          parent_id: parentCategory.id,
+          name: trimmed,
+          type: parentCategory.type,
+          color: parentCategory.color,
+          icon: parentCategory.icon,
+          created_at: new Date().toISOString(),
+        };
+        saveDemoCategories([...current, newSub]);
+        setSubInputs((prev) => ({ ...prev, [parentCategory.id]: "" }));
+        onUpdated();
+        return;
+      }
+
       const res = await fetch("/api/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

@@ -2,17 +2,43 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getPeriodRange } from "@/lib/format";
+import {
+  getDemoCategories,
+  getDemoTransactions,
+  isDemoUser,
+  saveDemoPreferences,
+  saveDemoTransactions,
+} from "@/lib/demo-store";
 import type {
   Category,
   PeriodFilter,
   TransactionWithCategory,
 } from "@/types/database";
 
+function filterByRange(
+  rows: TransactionWithCategory[],
+  start: Date,
+  end: Date
+): TransactionWithCategory[] {
+  const s = start.getTime();
+  const e = end.getTime();
+  return rows
+    .filter((tx) => {
+      const t = new Date(tx.occurred_at).getTime();
+      return t >= s && t <= e;
+    })
+    .sort(
+      (a, b) =>
+        new Date(b.occurred_at).getTime() - new Date(a.occurred_at).getTime()
+    );
+}
+
 export function useTrackerPeriodData(
-  _userId: string,
+  userId: string,
   initialCategories: Category[],
   initialPeriod: PeriodFilter = "monthly"
 ) {
+  const isDemo = isDemoUser(userId);
   const [periodState, setPeriodState] = useState<PeriodFilter>(initialPeriod);
   const [referenceDateState, setReferenceDateState] = useState<Date>(
     () => new Date()
@@ -29,17 +55,24 @@ export function useTrackerPeriodData(
   const period = periodState;
   const referenceDate = referenceDateState;
 
-  const setPeriod = useCallback((next: PeriodFilter) => {
-    setLoading(true);
-    setPeriodState(next);
-    fetch("/api/preferences", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ last_period: next }),
-    }).catch(() => {
-      // Ignore network error for background preference sync
-    });
-  }, []);
+  const setPeriod = useCallback(
+    (next: PeriodFilter) => {
+      setLoading(true);
+      setPeriodState(next);
+      if (isDemo) {
+        saveDemoPreferences({ last_period: next });
+        return;
+      }
+      fetch("/api/preferences", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ last_period: next }),
+      }).catch(() => {
+        // Ignore network error for background preference sync
+      });
+    },
+    [isDemo]
+  );
 
   const setReferenceDate = useCallback((next: Date) => {
     setLoading(true);
@@ -47,6 +80,10 @@ export function useTrackerPeriodData(
   }, []);
 
   const fetchCategories = useCallback(async () => {
+    if (isDemo) {
+      setCategories(getDemoCategories());
+      return;
+    }
     const res = await fetch("/api/categories", { cache: "no-store" });
     if (res.ok) {
       const json = await res.json();
@@ -54,10 +91,23 @@ export function useTrackerPeriodData(
         setCategories(json.data as Category[]);
       }
     }
-  }, []);
+  }, [isDemo]);
 
   const fetchTransactions = useCallback(async () => {
     const { start, end } = getPeriodRange(period, referenceDate);
+
+    if (isDemo) {
+      const all = getDemoTransactions();
+      setCategories(getDemoCategories());
+      setTransactions(filterByRange(all, start, end));
+      const monthRange = getPeriodRange("monthly", referenceDate);
+      setMonthlyTransactions(
+        filterByRange(all, monthRange.start, monthRange.end)
+      );
+      setLoading(false);
+      return;
+    }
+
     const params = new URLSearchParams({
       start: start.toISOString(),
       end: end.toISOString(),
@@ -101,11 +151,29 @@ export function useTrackerPeriodData(
       }
     }
     setLoading(false);
-  }, [period, referenceDate]);
+  }, [isDemo, period, referenceDate]);
 
   useEffect(() => {
     let active = true;
     const { start, end } = getPeriodRange(period, referenceDate);
+
+    if (isDemo) {
+      Promise.resolve().then(() => {
+        if (!active) return;
+        const all = getDemoTransactions();
+        setCategories(getDemoCategories());
+        setTransactions(filterByRange(all, start, end));
+        const monthRange = getPeriodRange("monthly", referenceDate);
+        setMonthlyTransactions(
+          filterByRange(all, monthRange.start, monthRange.end)
+        );
+        setLoading(false);
+      });
+      return () => {
+        active = false;
+      };
+    }
+
     const params = new URLSearchParams({
       start: start.toISOString(),
       end: end.toISOString(),
@@ -160,15 +228,26 @@ export function useTrackerPeriodData(
     return () => {
       active = false;
     };
-  }, [period, referenceDate]);
+  }, [isDemo, period, referenceDate]);
 
-  const deleteTransaction = useCallback(async (id: string) => {
-    const res = await fetch(`/api/transactions/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setTransactions((prev) => prev.filter((tx) => tx.id !== id));
-      setMonthlyTransactions((prev) => prev.filter((tx) => tx.id !== id));
-    }
-  }, []);
+  const deleteTransaction = useCallback(
+    async (id: string) => {
+      if (isDemo) {
+        const updated = getDemoTransactions().filter((tx) => tx.id !== id);
+        saveDemoTransactions(updated);
+        setTransactions((prev) => prev.filter((tx) => tx.id !== id));
+        setMonthlyTransactions((prev) => prev.filter((tx) => tx.id !== id));
+        return;
+      }
+
+      const res = await fetch(`/api/transactions/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setTransactions((prev) => prev.filter((tx) => tx.id !== id));
+        setMonthlyTransactions((prev) => prev.filter((tx) => tx.id !== id));
+      }
+    },
+    [isDemo]
+  );
 
   const totals = useMemo(() => {
     let income = 0;
