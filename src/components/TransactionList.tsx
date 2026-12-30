@@ -1,14 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { Pencil, Trash2, Clock } from "lucide-react";
 import { formatCurrency, formatDateTime } from "@/lib/format";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { Category, TransactionWithCategory } from "@/types/database";
 
 interface TransactionListProps {
   transactions: TransactionWithCategory[];
   categories: Category[];
   onEdit: (tx: TransactionWithCategory) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string) => Promise<void> | void;
 }
 
 export function TransactionList({
@@ -17,6 +19,9 @@ export function TransactionList({
   onEdit,
   onDelete,
 }: TransactionListProps) {
+  const [pendingDeleteTx, setPendingDeleteTx] =
+    useState<TransactionWithCategory | null>(null);
+  const [deleting, setDeleting] = useState(false);
   if (transactions.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-[var(--border)] p-10 text-center">
@@ -111,7 +116,7 @@ export function TransactionList({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onDelete(tx.id)}
+                  onClick={() => setPendingDeleteTx(tx)}
                   className="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--primary)] hover:bg-[var(--primary)]/10 cursor-pointer"
                   title="Hapus"
                 >
@@ -122,6 +127,36 @@ export function TransactionList({
           </div>
         );
       })}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDeleteTx)}
+        title="Hapus transaksi ini?"
+        loading={deleting}
+        onCancel={() => setPendingDeleteTx(null)}
+        onConfirm={async () => {
+          if (!pendingDeleteTx) return;
+          setDeleting(true);
+          try {
+            await onDelete(pendingDeleteTx.id);
+            setPendingDeleteTx(null);
+          } finally {
+            setDeleting(false);
+          }
+        }}
+        description={
+          pendingDeleteTx ? (
+            <>
+              Transaksi{" "}
+              <strong className="text-[var(--foreground)]">
+                {pendingDeleteTx.type === "expense" ? "-" : "+"}
+                {formatCurrency(Number(pendingDeleteTx.amount))}
+              </strong>{" "}
+              ({formatDateTime(pendingDeleteTx.occurred_at)}) akan dihapus secara
+              permanen.
+            </>
+          ) : null
+        }
+      />
     </div>
   );
 }

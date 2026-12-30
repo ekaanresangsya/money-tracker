@@ -21,7 +21,7 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
 - **Kategori & Sub-Kategori Fleksibel**
   - Menggunakan 1 tabel `categories` dengan relasi `parent_id` (self-referencing).
   - Pengguna bebas memilih kategori utama saja atau memilih hingga ke sub-kategori.
-  - Pengelola kategori kustom untuk menambah/menghapus kategori, warna, dan sub-kategori.
+  - Pengelola kategori kustom untuk menambah/menghapus kategori, warna, dan sub-kategori (dilengkapi pop-up konfirmasi pada setiap aksi hapus kategori, sub-kategori, maupun transaksi).
   - Kategori & sub-kategori bawaan otomatis dibuat saat user baru mendaftar (`on_auth_user_created`).
 - **Desain Modern (OKLCh Design Tokens & Theme Presets)**
   - Menggunakan sistem token warna **OKLCh** (`--background`, `--card`, `--muted`, `--border`, `--primary`, `--chart-income`, `--chart-expense`) di Tailwind CSS v4 (mendukung Light & Dark Mode otomatis).

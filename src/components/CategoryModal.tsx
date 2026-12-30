@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { X, Trash2, Plus, Loader2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   createDemoId,
   getDemoCategories,
+  getDemoTransactions,
   isDemoUser,
   saveDemoCategories,
+  saveDemoTransactions,
 } from "@/lib/demo-store";
 import type { Category, TransactionType } from "@/types/database";
 
@@ -31,6 +34,13 @@ interface CategoryModalProps {
   userId: string;
 }
 
+interface PendingDeleteTarget {
+  id: string;
+  name: string;
+  transactionCount: number;
+  subcategoryCount: number;
+}
+
 export function CategoryModal({
   isOpen,
   onClose,
@@ -43,6 +53,8 @@ export function CategoryModal({
   const [color, setColor] = useState(PRESET_COLORS[0]);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] =
+    useState<PendingDeleteTarget | null>(null);
   const [subInputs, setSubInputs] = useState<Record<string, string>>({});
   const [addingSubFor, setAddingSubFor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -102,15 +114,24 @@ export function CategoryModal({
     }
   }
 
-  async function handleDelete(id: string) {
+  async function executeDelete(id: string) {
     setError(null);
     setDeletingId(id);
     try {
       if (isDemoUser(userId)) {
-        const current = getDemoCategories().filter(
-          (c) => c.id !== id && c.parent_id !== id
+        const allCats = getDemoCategories();
+        const removedIds = new Set(
+          allCats.filter((c) => c.id === id || c.parent_id === id).map((c) => c.id)
         );
-        saveDemoCategories(current);
+        saveDemoCategories(allCats.filter((c) => !removedIds.has(c.id)));
+        saveDemoTransactions(
+          getDemoTransactions().map((tx) =>
+            tx.category_id && removedIds.has(tx.category_id)
+              ? { ...tx, category_id: null, category: null }
+              : tx
+          )
+        );
+        setPendingDelete(null);
         onUpdated();
         return;
       }
@@ -121,10 +142,51 @@ export function CategoryModal({
         setError(json?.error ?? "Gagal menghapus kategori.");
         return;
       }
+      setPendingDelete(null);
       onUpdated();
     } catch {
       setError("Gagal menghapus kategori.");
     } finally {
+      setDeletingId(null);
+    }
+  }
+
+  async function handleRequestDelete(cat: Category) {
+    setError(null);
+    setDeletingId(cat.id);
+    try {
+      let transactionCount = 0;
+      let subcategoryCount = 0;
+
+      if (isDemoUser(userId)) {
+        const childIds = getDemoCategories()
+          .filter((c) => c.parent_id === cat.id)
+          .map((c) => c.id);
+        subcategoryCount = childIds.length;
+        const allIds = new Set([cat.id, ...childIds]);
+        transactionCount = getDemoTransactions().filter(
+          (tx) => tx.category_id && allIds.has(tx.category_id)
+        ).length;
+      } else {
+        const res = await fetch(`/api/categories/${cat.id}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const json = await res.json();
+          transactionCount = Number(json.transactionCount ?? 0);
+          subcategoryCount = Number(json.subcategoryCount ?? 0);
+        }
+      }
+
+      setPendingDelete({
+        id: cat.id,
+        name: cat.name,
+        transactionCount,
+        subcategoryCount,
+      });
+      setDeletingId(null);
+    } catch {
+      setError("Gagal memeriksa penggunaan kategori.");
       setDeletingId(null);
     }
   }
@@ -297,7 +359,7 @@ export function CategoryModal({
                     <button
                       type="button"
                       disabled={deletingId === cat.id}
-                      onClick={() => handleDelete(cat.id)}
+                      onClick={() => handleRequestDelete(cat)}
                       className="p-1.5 rounded-lg text-zinc-400 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/40 cursor-pointer"
                       title="Hapus kategori"
                     >
@@ -320,7 +382,7 @@ export function CategoryModal({
                           <button
                             type="button"
                             disabled={deletingId === sub.id}
-                            onClick={() => handleDelete(sub.id)}
+                            onClick={() => handleRequestDelete(sub)}
                             className="text-zinc-400 hover:text-orange-700 cursor-pointer"
                             title="Hapus sub-kategori"
                           >
@@ -365,6 +427,54 @@ export function CategoryModal({
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDelete)}
+        title={pendingDelete ? `Hapus "${pendingDelete.name}"?` : ""}
+        loading={
+          Boolean(pendingDelete) && deletingId === pendingDelete?.id
+        }
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) executeDelete(pendingDelete.id);
+        }}
+        description={
+          pendingDelete ? (
+            <>
+              {pendingDelete.transactionCount > 0 && (
+                <>
+                  Kategori ini sudah digunakan pada{" "}
+                  <strong className="text-[var(--foreground)]">
+                    {pendingDelete.transactionCount} transaksi
+                  </strong>
+                  .{" "}
+                </>
+              )}
+              {pendingDelete.subcategoryCount > 0 && (
+                <>
+                  Kategori ini juga memiliki{" "}
+                  <strong className="text-[var(--foreground)]">
+                    {pendingDelete.subcategoryCount} sub-kategori
+                  </strong>{" "}
+                  yang akan ikut terhapus.{" "}
+                </>
+              )}
+              {pendingDelete.transactionCount > 0 ? (
+                <>
+                  Transaksi yang terdampak tidak akan terhapus dan akan berubah
+                  menjadi{" "}
+                  <strong className="text-[var(--foreground)]">
+                    Tanpa Kategori
+                  </strong>
+                  .
+                </>
+              ) : (
+                "Kategori yang dihapus tidak dapat dikembalikan."
+              )}
+            </>
+          ) : null
+        }
+      />
     </div>
   );
 }
