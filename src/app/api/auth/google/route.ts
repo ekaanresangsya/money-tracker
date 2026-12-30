@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${origin}/auth/callback?source=oauth`,
+        redirectTo: `${origin}/auth/callback`,
       },
     });
 
@@ -20,7 +20,14 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ url: data.url });
+    const response = NextResponse.json({ url: data.url });
+    response.cookies.set("oauth_flow", "1", {
+      path: "/",
+      maxAge: 600,
+      httpOnly: true,
+      sameSite: "lax",
+    });
+    return response;
   } catch {
     return NextResponse.json(
       { error: "Terjadi kesalahan saat menghubungkan ke Google." },
