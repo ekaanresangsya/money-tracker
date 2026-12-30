@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getPeriodRange } from "@/lib/format";
 import {
   getDemoCategories,
@@ -36,21 +36,26 @@ function filterByRange(
 export function useTrackerPeriodData(
   userId: string,
   initialCategories: Category[],
-  initialPeriod: PeriodFilter = "monthly"
+  initialPeriod: PeriodFilter = "monthly",
+  initialTransactions?: TransactionWithCategory[],
+  initialMonthlyTransactions?: TransactionWithCategory[]
 ) {
   const isDemo = isDemoUser(userId);
+  const hasServerPreload = !isDemo && initialTransactions !== undefined;
+  const skipInitialEffectRef = useRef(hasServerPreload);
+
   const [periodState, setPeriodState] = useState<PeriodFilter>(initialPeriod);
   const [referenceDateState, setReferenceDateState] = useState<Date>(
     () => new Date()
   );
   const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [transactions, setTransactions] = useState<TransactionWithCategory[]>(
-    []
+    initialTransactions ?? []
   );
   const [monthlyTransactions, setMonthlyTransactions] = useState<
     TransactionWithCategory[]
-  >([]);
-  const [loading, setLoading] = useState(true);
+  >(initialMonthlyTransactions ?? initialTransactions ?? []);
+  const [loading, setLoading] = useState(!hasServerPreload);
 
   const period = periodState;
   const referenceDate = referenceDateState;
@@ -154,6 +159,11 @@ export function useTrackerPeriodData(
   }, [isDemo, period, referenceDate]);
 
   useEffect(() => {
+    if (skipInitialEffectRef.current) {
+      skipInitialEffectRef.current = false;
+      return;
+    }
+
     let active = true;
     const { start, end } = getPeriodRange(period, referenceDate);
 

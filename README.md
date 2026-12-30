@@ -13,7 +13,7 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
 - **Autentikasi & Keamanan Server-Side**
   - Autentikasi menggunakan **Google OAuth** di `/login` (`/register` otomatis dialihkan ke `/login`), callback di `/auth/callback`, dan proteksi rute melalui [src/proxy.ts](src/proxy.ts).
   - Tersedia **Mode Demo (Tanpa Login)** di `/login` dengan data contoh realistis yang tersimpan lokal di browser (`localStorage`), sehingga pengunjung dapat mencoba seluruh fitur tanpa perlu membuat akun.
-  - Seluruh query database dan autentikasi berjalan **di sisi server** melalui Next.js API Route Handlers (`/api/auth/*`, `/api/transactions/*`, `/api/categories/*`) sehingga endpoint REST Supabase tidak terekspos di tab Network browser, tetap dilindungi **Row Level Security (RLS)** di Postgres.
+  - Seluruh query database dan autentikasi berjalan **di sisi server** melalui Server Components (*preload* data awal) dan Next.js API Route Handlers (`/api/auth/*`, `/api/transactions/*`, `/api/categories/*`), serta verifikasi JWT lokal (`getClaims`) di [src/proxy.ts](src/proxy.ts) agar loading cepat dan endpoint REST Supabase tidak terekspos di browser.
   - Indikator loading berkelanjutan saat proses login/redirect dan **shimmer skeleton loading** saat memuat data.
 - **Pencatatan Transaksi Lengkap (Tanggal & Jam)**
   - Catat pengeluaran (`expense`) dan pemasukan (`income`) dengan *date & time picker* kalender (`react-day-picker`, format 24 jam), input nominal dengan pemisah ribuan otomatis, pemilih kategori & sub-kategori terpadu (*expand/collapse* dan pencarian), serta catatan *multi-line*.

@@ -3,8 +3,14 @@ import { loadTrackerPageData } from "@/lib/supabase/tracker-server";
 import { DashboardClient } from "@/components/DashboardClient";
 
 async function DashboardContent() {
-  const { userId, userEmail, categories, preferences } =
-    await loadTrackerPageData();
+  const {
+    userId,
+    userEmail,
+    categories,
+    preferences,
+    initialTransactions,
+    initialMonthlyTransactions,
+  } = await loadTrackerPageData();
 
   return (
     <DashboardClient
@@ -12,6 +18,8 @@ async function DashboardContent() {
       userEmail={userEmail}
       initialCategories={categories}
       initialPreferences={preferences}
+      initialTransactions={initialTransactions}
+      initialMonthlyTransactions={initialMonthlyTransactions}
     />
   );
 }

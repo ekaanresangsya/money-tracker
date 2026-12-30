@@ -34,9 +34,8 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const hasSession = Boolean(claimsData?.claims?.sub);
 
   const pathname = request.nextUrl.pathname;
   const code = request.nextUrl.searchParams.get("code");
@@ -50,13 +49,13 @@ export async function updateSession(request: NextRequest) {
   const isDemoMode = request.cookies.get("demo_mode")?.value === "1";
   const isPublicPath = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
 
-  if (!user && !isDemoMode && !isPublicPath) {
+  if (!hasSession && !isDemoMode && !isPublicPath) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 
-  if (user && (pathname === "/login" || pathname === "/register")) {
+  if (hasSession && (pathname === "/login" || pathname === "/register")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     return NextResponse.redirect(url);

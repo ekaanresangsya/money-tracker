@@ -25,6 +25,8 @@ interface TransactionsClientProps {
   userEmail: string;
   initialCategories: Category[];
   initialPreferences: UserPreferences;
+  initialTransactions?: TransactionWithCategory[];
+  initialMonthlyTransactions?: TransactionWithCategory[];
 }
 
 export function TransactionsClient({
@@ -32,6 +34,8 @@ export function TransactionsClient({
   userEmail,
   initialCategories,
   initialPreferences,
+  initialTransactions,
+  initialMonthlyTransactions,
 }: TransactionsClientProps) {
   const {
     period,
@@ -50,7 +54,9 @@ export function TransactionsClient({
   } = useTrackerPeriodData(
     userId,
     initialCategories,
-    initialPreferences.last_period
+    initialPreferences.last_period,
+    initialTransactions,
+    initialMonthlyTransactions
   );
 
   const [typeFilter, setTypeFilter] = useState<"all" | TransactionType>("all");

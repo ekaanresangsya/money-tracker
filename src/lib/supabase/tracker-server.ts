@@ -3,7 +3,12 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_CATEGORIES, DEMO_USER_ID } from "@/lib/demo-data";
-import type { Category, UserPreferences } from "@/types/database";
+import { getPeriodRange } from "@/lib/format";
+import type {
+  Category,
+  TransactionWithCategory,
+  UserPreferences,
+} from "@/types/database";
 
 const DEFAULT_PREFERENCES: UserPreferences = {
   last_period: "monthly",
@@ -17,6 +22,8 @@ export async function loadTrackerPageData(): Promise<{
   isDemo: boolean;
   categories: Category[];
   preferences: UserPreferences;
+  initialTransactions?: TransactionWithCategory[];
+  initialMonthlyTransactions?: TransactionWithCategory[];
 }> {
   await connection();
   const cookieStore = await cookies();
@@ -65,11 +72,55 @@ export async function loadTrackerPageData(): Promise<{
     categories = refetched.data ?? [];
   }
 
+  const preferences =
+    (prefData as UserPreferences | null) ?? DEFAULT_PREFERENCES;
+  const now = new Date();
+  const periodRange = getPeriodRange(preferences.last_period, now);
+
+  let initialTransactions: TransactionWithCategory[] = [];
+  let initialMonthlyTransactions: TransactionWithCategory[] = [];
+
+  if (preferences.last_period === "monthly") {
+    const { data: txData } = await supabase
+      .from("transactions")
+      .select("*, category:categories(id, parent_id, name, color, icon, type)")
+      .eq("user_id", user.id)
+      .gte("occurred_at", periodRange.start.toISOString())
+      .lte("occurred_at", periodRange.end.toISOString())
+      .order("occurred_at", { ascending: false });
+
+    initialTransactions = (txData ?? []) as TransactionWithCategory[];
+    initialMonthlyTransactions = initialTransactions;
+  } else {
+    const monthRange = getPeriodRange("monthly", now);
+    const [{ data: periodTxData }, { data: monthTxData }] = await Promise.all([
+      supabase
+        .from("transactions")
+        .select("*, category:categories(id, parent_id, name, color, icon, type)")
+        .eq("user_id", user.id)
+        .gte("occurred_at", periodRange.start.toISOString())
+        .lte("occurred_at", periodRange.end.toISOString())
+        .order("occurred_at", { ascending: false }),
+      supabase
+        .from("transactions")
+        .select("*, category:categories(id, parent_id, name, color, icon, type)")
+        .eq("user_id", user.id)
+        .gte("occurred_at", monthRange.start.toISOString())
+        .lte("occurred_at", monthRange.end.toISOString())
+        .order("occurred_at", { ascending: false }),
+    ]);
+
+    initialTransactions = (periodTxData ?? []) as TransactionWithCategory[];
+    initialMonthlyTransactions = (monthTxData ?? []) as TransactionWithCategory[];
+  }
+
   return {
     userId: user.id,
     userEmail: user.email ?? "",
     isDemo: false,
     categories: (categories ?? []) as Category[],
-    preferences: (prefData as UserPreferences | null) ?? DEFAULT_PREFERENCES,
+    preferences,
+    initialTransactions,
+    initialMonthlyTransactions,
   };
 }
