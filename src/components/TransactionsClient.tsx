@@ -1,10 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
   FileSpreadsheet,
   FileText,
+  ChevronDown,
+  Check,
+  Filter,
 } from "lucide-react";
 import { formatPeriodLabel } from "@/lib/format";
 import { exportToExcel, exportToPdf } from "@/lib/export";
@@ -60,12 +63,32 @@ export function TransactionsClient({
   );
 
   const [typeFilter, setTypeFilter] = useState<"all" | TransactionType>("all");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<TransactionWithCategory | null>(
     null
   );
   const [isCatModalOpen, setIsCatModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    function handleOutside(e: MouseEvent) {
+      if (filterRef.current && !filterRef.current.contains(e.target as Node)) {
+        setFilterOpen(false);
+      }
+    }
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setFilterOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [filterOpen]);
 
   const filteredTransactions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -137,17 +160,91 @@ export function TransactionsClient({
               />
             </div>
 
-            <select
-              value={typeFilter}
-              onChange={(e) =>
-                setTypeFilter(e.target.value as "all" | TransactionType)
-              }
-              className="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-            >
-              <option value="all">Semua Tipe</option>
-              <option value="expense">Pengeluaran</option>
-              <option value="income">Pemasukan</option>
-            </select>
+            <div className="relative" ref={filterRef}>
+              <button
+                type="button"
+                onClick={() => setFilterOpen((prev) => !prev)}
+                aria-expanded={filterOpen}
+                aria-haspopup="listbox"
+                className="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--muted)] text-xs font-medium flex items-center gap-2 transition cursor-pointer"
+              >
+                <Filter className="h-3.5 w-3.5 text-[var(--muted-foreground)]" />
+                <span
+                  className={
+                    typeFilter === "expense"
+                      ? "text-[var(--primary)] font-semibold"
+                      : typeFilter === "income"
+                      ? "text-teal-600 dark:text-teal-400 font-semibold"
+                      : ""
+                  }
+                >
+                  {typeFilter === "all"
+                    ? "Semua Tipe"
+                    : typeFilter === "expense"
+                    ? "Pengeluaran"
+                    : "Pemasukan"}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-[var(--muted-foreground)] transition-transform ${
+                    filterOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {filterOpen && (
+                <div
+                  role="listbox"
+                  className="absolute right-0 mt-1.5 w-44 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-lg py-1 z-30"
+                >
+                  {(
+                    [
+                      {
+                        value: "all",
+                        label: "Semua Tipe",
+                        dotClass: "bg-[var(--muted-foreground)]",
+                      },
+                      {
+                        value: "expense",
+                        label: "Pengeluaran",
+                        dotClass: "bg-[var(--primary)]",
+                      },
+                      {
+                        value: "income",
+                        label: "Pemasukan",
+                        dotClass: "bg-teal-600 dark:bg-teal-400",
+                      },
+                    ] as const
+                  ).map((opt) => {
+                    const selected = typeFilter === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => {
+                          setTypeFilter(opt.value);
+                          setFilterOpen(false);
+                        }}
+                        className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[var(--muted)] transition cursor-pointer ${
+                          selected ? "font-semibold" : ""
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span
+                            className={`h-2 w-2 rounded-full ${opt.dotClass}`}
+                          />
+                          <span>{opt.label}</span>
+                        </span>
+                        {selected && (
+                          <Check className="h-3.5 w-3.5 text-[var(--primary)]" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
