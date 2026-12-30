@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Wallet,
+  Flame,
   Plus,
   Tags,
   LogOut,
@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { TransactionModal } from "@/components/TransactionModal";
 import { CategoryModal } from "@/components/CategoryModal";
+import { ThemePresetPicker } from "@/components/ThemePresetPicker";
+import { ColorModeToggle } from "@/components/ColorModeToggle";
 import type { Category, TransactionWithCategory } from "@/types/database";
 
 interface AppShellProps {
@@ -58,38 +60,132 @@ export function AppShell({
   const isTransactions = pathname.startsWith("/transactions");
 
   return (
-    <div className="min-h-screen bg-[#f7f5f0] dark:bg-[#111210] pb-28">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-[#f7f5f0]/90 dark:bg-[#111210]/90 backdrop-blur-md border-b border-[#e6e2d8] dark:border-zinc-800">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="h-9 w-9 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center shrink-0">
-              <Wallet className="h-4 w-4" />
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col lg:flex-row">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-[var(--card)] border-r border-[var(--border)] z-30">
+        <div className="p-5 border-b border-[var(--border)] flex items-center gap-3">
+          <div className="h-9 w-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shadow-xs shrink-0">
+            <Flame className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-sm font-bold tracking-tight truncate">
+              Money Tracker
+            </h1>
+            <p className="text-[11px] text-[var(--muted-foreground)] truncate">
+              Personal Finance
+            </p>
+          </div>
+        </div>
+
+        <div className="p-4">
+          <button
+            type="button"
+            onClick={onOpenNewTx}
+            className="w-full py-2.5 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            Catat Transaksi
+          </button>
+        </div>
+
+        <nav className="flex-1 px-3 space-y-1">
+          <Link
+            href="/dashboard"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+              isDashboard
+                ? "bg-[var(--muted)] text-[var(--primary)] font-semibold"
+                : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+            }`}
+          >
+            <LayoutDashboard className="h-4 w-4" />
+            <span>Overview</span>
+          </Link>
+
+          <Link
+            href="/transactions"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+              isTransactions
+                ? "bg-[var(--muted)] text-[var(--primary)] font-semibold"
+                : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+            }`}
+          >
+            <ListOrdered className="h-4 w-4" />
+            <span>Transaksi</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={onOpenCatModal}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] transition cursor-pointer"
+          >
+            <Tags className="h-4 w-4" />
+            <span>Kelola Kategori</span>
+          </button>
+        </nav>
+
+        <div className="p-4 border-t border-[var(--border)] space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-medium text-[var(--muted-foreground)]">
+              Tampilan
+            </span>
+            <ColorModeToggle />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-medium text-[var(--muted-foreground)]">
+              Tema Warna
+            </span>
+            <ThemePresetPicker />
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <p className="text-xs text-[var(--muted-foreground)] truncate">
+              {userEmail}
+            </p>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--primary)] hover:bg-[var(--muted)] transition cursor-pointer shrink-0"
+              title="Keluar"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile Top Header */}
+      <header className="lg:hidden sticky top-0 z-30 bg-[var(--card)]/90 backdrop-blur-md border-b border-[var(--border)]">
+        <div className="px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-8 w-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+              <Flame className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight">
+              <h1 className="text-sm font-bold tracking-tight leading-tight">
                 Money Tracker
               </h1>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+              <p className="text-[11px] text-[var(--muted-foreground)] truncate">
                 {userEmail}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <ColorModeToggle />
+            <ThemePresetPicker />
             <button
               type="button"
               onClick={onOpenCatModal}
-              className="px-3 py-1.5 rounded-lg border border-[#e6e2d8] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1.5 transition cursor-pointer"
+              className="p-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+              title="Kategori"
             >
               <Tags className="h-3.5 w-3.5" />
-              <span>Kategori</span>
             </button>
-
             <button
               type="button"
               onClick={handleSignOut}
-              className="p-2 rounded-lg border border-[#e6e2d8] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500 hover:text-orange-700 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-950/30 transition cursor-pointer"
+              className="p-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--primary)] cursor-pointer"
               title="Keluar"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -98,22 +194,25 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-        {children}
+      {/* Main Content */}
+      <main className="flex-1 lg:pl-64 pb-28 lg:pb-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+          {children}
+        </div>
       </main>
 
-      {/* Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi utama"
-        className="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#191b18]/95 backdrop-blur-md border-t border-[#e6e2d8] dark:border-zinc-800"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--card)]/95 backdrop-blur-md border-t border-[var(--border)]"
       >
         <div className="max-w-md mx-auto grid grid-cols-3 items-center h-16 px-4">
           <Link
             href="/dashboard"
             className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
               isDashboard
-                ? "text-zinc-900 dark:text-zinc-100 font-semibold"
-                : "text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+                ? "text-[var(--primary)] font-semibold"
+                : "text-[var(--muted-foreground)]"
             }`}
           >
             <LayoutDashboard className="h-5 w-5" />
@@ -125,11 +224,11 @@ export function AppShell({
               type="button"
               onClick={onOpenNewTx}
               aria-label="Catat Transaksi"
-              className="h-14 w-14 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 shadow-lg shadow-zinc-900/20 ring-4 ring-[#f7f5f0] dark:ring-[#111210] flex items-center justify-center transition cursor-pointer"
+              className="h-14 w-14 rounded-full bg-[var(--primary)] hover:opacity-90 active:scale-95 text-[var(--primary-foreground)] shadow-lg ring-4 ring-[var(--background)] flex items-center justify-center transition cursor-pointer"
             >
               <Plus className="h-6 w-6 stroke-[2.25]" />
             </button>
-            <span className="text-[11px] font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5">
+            <span className="text-[11px] font-semibold text-[var(--primary)] mt-0.5">
               Catat
             </span>
           </div>
@@ -138,8 +237,8 @@ export function AppShell({
             href="/transactions"
             className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
               isTransactions
-                ? "text-zinc-900 dark:text-zinc-100 font-semibold"
-                : "text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+                ? "text-[var(--primary)] font-semibold"
+                : "text-[var(--muted-foreground)]"
             }`}
           >
             <ListOrdered className="h-5 w-5" />

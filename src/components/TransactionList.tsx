@@ -19,12 +19,12 @@ export function TransactionList({
 }: TransactionListProps) {
   if (transactions.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-[#d9d4c7] dark:border-zinc-700 p-10 text-center">
-        <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+      <div className="rounded-xl border border-dashed border-[var(--border)] p-10 text-center">
+        <p className="text-sm font-medium">
           Belum ada transaksi pada periode ini
         </p>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-          Klik tombol &ldquo;Catat&rdquo; di tengah menu bawah untuk mulai mencatat.
+        <p className="text-xs text-[var(--muted-foreground)] mt-1">
+          Klik tombol &ldquo;Catat&rdquo; untuk mulai mencatat pengeluaran atau pemasukan.
         </p>
       </div>
     );
@@ -33,7 +33,7 @@ export function TransactionList({
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
   return (
-    <div className="divide-y divide-[#eeeae0] dark:divide-zinc-800">
+    <div className="divide-y divide-[var(--border)]">
       {transactions.map((tx) => {
         const isExpense = tx.type === "expense";
         const cat = tx.category;
@@ -47,7 +47,7 @@ export function TransactionList({
         return (
           <div
             key={tx.id}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 py-3.5 px-2 hover:bg-[#faf8f4] dark:hover:bg-zinc-800/40 rounded-lg transition"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 py-3.5 px-2 hover:bg-[var(--muted)]/50 rounded-lg transition"
           >
             <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
               <div
@@ -58,10 +58,10 @@ export function TransactionList({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 break-words">
+                  <p className="text-sm font-semibold break-words">
                     {primaryName}
                     {subName ? (
-                      <span className="font-normal text-zinc-500 dark:text-zinc-400">
+                      <span className="font-normal text-[var(--muted-foreground)]">
                         {" "}
                         &bull; {subName}
                       </span>
@@ -70,19 +70,19 @@ export function TransactionList({
                   <span
                     className={`text-[11px] px-2 py-0.5 rounded-md font-medium shrink-0 ${
                       isExpense
-                        ? "bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400"
-                        : "bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400"
+                        ? "bg-[var(--primary)]/12 text-[var(--primary)]"
+                        : "bg-teal-500/12 text-teal-700 dark:text-teal-400"
                     }`}
                   >
                     {isExpense ? "Pengeluaran" : "Pemasukan"}
                   </span>
                 </div>
                 {tx.note && (
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 break-words mt-0.5">
+                  <p className="text-xs text-[var(--muted-foreground)] break-words mt-0.5">
                     {tx.note}
                   </p>
                 )}
-                <p className="text-[11px] text-zinc-400 dark:text-zinc-500 flex items-center gap-1 mt-1">
+                <p className="text-[11px] text-[var(--muted-foreground)]/80 flex items-center gap-1 mt-1">
                   <Clock className="h-3 w-3 shrink-0" />
                   {formatDateTime(tx.occurred_at)}
                 </p>
@@ -93,7 +93,7 @@ export function TransactionList({
               <span
                 className={`text-sm font-bold tabular-nums ${
                   isExpense
-                    ? "text-orange-700 dark:text-orange-400"
+                    ? "text-[var(--primary)]"
                     : "text-teal-700 dark:text-teal-400"
                 }`}
               >
@@ -104,7 +104,7 @@ export function TransactionList({
                 <button
                   type="button"
                   onClick={() => onEdit(tx)}
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-[#f2efe8] dark:hover:bg-zinc-800 cursor-pointer"
+                  className="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)] cursor-pointer"
                   title="Edit"
                 >
                   <Pencil className="h-4 w-4" />
@@ -112,7 +112,7 @@ export function TransactionList({
                 <button
                   type="button"
                   onClick={() => onDelete(tx.id)}
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/40 cursor-pointer"
+                  className="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--primary)] hover:bg-[var(--primary)]/10 cursor-pointer"
                   title="Hapus"
                 >
                   <Trash2 className="h-4 w-4" />

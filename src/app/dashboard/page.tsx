@@ -18,7 +18,7 @@ export default function DashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#f7f5f0] dark:bg-[#111210] text-sm text-zinc-500">
+        <div className="min-h-screen flex items-center justify-center bg-[var(--background)] text-sm text-[var(--muted-foreground)]">
           Memuat dashboard...
         </div>
       }

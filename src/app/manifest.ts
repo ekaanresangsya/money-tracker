@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Aplikasi pencatat pengeluaran dan pemasukan harian dengan grafik kategori.",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#f7f5f0",
-    theme_color: "#18181b",
+    background_color: "#fcfaf8",
+    theme_color: "#ea580c",
     orientation: "portrait",
     icons: [
       {

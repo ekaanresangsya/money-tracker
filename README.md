@@ -20,8 +20,10 @@ Aplikasi web pencatat pengeluaran dan pemasukan sehari-hari berbasis **Next.js**
   - Pengguna bebas memilih kategori utama saja atau memilih hingga ke sub-kategori.
   - Pengelola kategori kustom untuk menambah/menghapus kategori, warna, dan sub-kategori.
   - Kategori & sub-kategori bawaan otomatis dibuat saat user baru mendaftar (`on_auth_user_created`).
-- **Desain Editorial Fintech (*Warm Ledger*)**
-  - Palet warna hangat *warm linen* (`#f7f5f0`), *ink charcoal* (`#18181b`), *teal* (`#0f766e`) untuk pemasukan, dan *terracotta* (`#c2410c`) untuk pengeluaran (mendukung Dark Mode otomatis), lengkap dengan **Hero Net Balance Card** di halaman Overview.
+- **Desain Modern (OKLCh Design Tokens & Theme Presets)**
+  - Menggunakan sistem token warna **OKLCh** (`--background`, `--card`, `--muted`, `--border`, `--primary`, `--chart-income`, `--chart-expense`) di Tailwind CSS v4 (mendukung Light & Dark Mode otomatis).
+  - Dilengkapi **Theme Preset Switcher** (*Amber*, *Ocean*, *Forest*, *Berry*) dan pengalih mode **Light / Dark / Follow System** yang tersimpan di browser.
+  - Layout responsif: **Sidebar kiri** di desktop (`lg+`) dan **Bottom Navigation Bar** dengan tombol tengah **Catat** di perangkat mobile.
 - **Halaman Terpisah dengan Bottom Navigation**
   - **Overview (`/dashboard`):** Filter periode **Harian**, **Mingguan**, **Bulanan**, dan **Tahunan** (pilihan tab periode terakhir otomatis tersimpan di browser), kartu ringkasan (Total Pemasukan, Total Pengeluaran, Selisih Bersih), **Grafik Tren Arus Kas (*Time-Series*)**, **Bar Chart** per kategori, dan **Donut Chart** proporsi persentase per kategori.
   - **Transaksi (`/transactions`):** Daftar riwayat transaksi responsif (mobile-friendly), pencarian catatan/kategori, filter tipe, edit/hapus transaksi, serta **Export ke Excel (`.xlsx`) dan PDF (`.pdf`)**.

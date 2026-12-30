@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Wallet, Mail, Lock, Loader2, AlertCircle } from "lucide-react";
+import { Flame, Mail, Lock, Loader2, AlertCircle } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -42,22 +42,20 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f7f5f0] dark:bg-[#111210] px-4">
-      <div className="w-full max-w-md bg-white dark:bg-[#191b18] border border-[#e6e2d8] dark:border-zinc-800 rounded-xl p-8">
+    <div className="min-h-screen flex items-center justify-center bg-[var(--background)] px-4">
+      <div className="w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-xl p-8">
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="h-11 w-11 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center mb-4">
-            <Wallet className="h-5 w-5" />
+          <div className="h-11 w-11 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center mb-4 shadow-xs">
+            <Flame className="h-5 w-5" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-            Money Tracker
-          </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          <h1 className="text-xl font-bold tracking-tight">Money Tracker</h1>
+          <p className="text-xs text-[var(--muted-foreground)] mt-1">
             Masuk untuk mencatat pengeluaran dan pemasukan harianmu
           </p>
         </div>
 
         {error && (
-          <div className="mb-5 flex items-start gap-2.5 rounded-lg bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 p-3.5 text-xs text-orange-800 dark:text-orange-300">
+          <div className="mb-5 flex items-start gap-2.5 rounded-lg bg-[var(--primary)]/10 border border-[var(--primary)]/30 p-3.5 text-xs text-[var(--primary)]">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -67,12 +65,12 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="email"
-              className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
+              className="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5"
             >
               Email
             </label>
             <div className="relative">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--muted-foreground)]" />
               <input
                 id="email"
                 type="email"
@@ -80,7 +78,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@email.com"
-                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#e6e2d8] dark:border-zinc-700 bg-[#faf9f6] dark:bg-zinc-900 text-zinc-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-400"
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
               />
             </div>
           </div>
@@ -88,12 +86,12 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="password"
-              className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
+              className="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5"
             >
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--muted-foreground)]" />
               <input
                 id="password"
                 type="password"
@@ -101,7 +99,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#e6e2d8] dark:border-zinc-700 bg-[#faf9f6] dark:bg-zinc-900 text-zinc-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-400"
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
               />
             </div>
           </div>
@@ -109,7 +107,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading || redirecting}
-            className="w-full py-2.5 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-900 disabled:opacity-60 text-white font-medium text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-60 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
           >
             {(loading || redirecting) && (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -122,11 +120,11 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-center text-xs text-zinc-500 dark:text-zinc-400 mt-6">
+        <p className="text-center text-xs text-[var(--muted-foreground)] mt-6">
           Belum punya akun?{" "}
           <Link
             href="/register"
-            className="text-zinc-900 dark:text-zinc-100 underline underline-offset-4 font-medium"
+            className="text-[var(--primary)] underline underline-offset-4 font-semibold"
           >
             Daftar sekarang
           </Link>

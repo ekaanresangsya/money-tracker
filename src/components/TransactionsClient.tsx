@@ -100,26 +100,26 @@ export function TransactionsClient({
         onDateChange={setReferenceDate}
       />
 
-      <section className="rounded-xl bg-white dark:bg-[#191b18] border border-[#e6e2d8] dark:border-zinc-800 p-5">
+      <section className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <h2 className="text-sm font-semibold">
               Riwayat Transaksi ({filteredTransactions.length})
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-[var(--muted-foreground)]">
               Tercatat lengkap dengan tanggal dan jam spesifik
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari catatan / kategori..."
-                className="pl-8 pr-3 py-1.5 rounded-lg border border-[#e6e2d8] dark:border-zinc-700 bg-[#faf9f6] dark:bg-zinc-900 text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-400"
+                className="pl-8 pr-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
               />
             </div>
 
@@ -128,7 +128,7 @@ export function TransactionsClient({
               onChange={(e) =>
                 setTypeFilter(e.target.value as "all" | TransactionType)
               }
-              className="px-3 py-1.5 rounded-lg border border-[#e6e2d8] dark:border-zinc-700 bg-[#faf9f6] dark:bg-zinc-900 text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-400"
+              className="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
             >
               <option value="all">Semua Tipe</option>
               <option value="expense">Pengeluaran</option>
@@ -149,10 +149,10 @@ export function TransactionsClient({
                   netBalance,
                 })
               }
-              className="px-3 py-1.5 rounded-lg border border-[#e6e2d8] dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-[#f2efe8] dark:hover:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-200 disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)] text-xs font-medium disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
               title="Export ke Excel (.xlsx)"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" />
+              <FileSpreadsheet className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
               Excel
             </button>
 
@@ -170,10 +170,10 @@ export function TransactionsClient({
                   netBalance,
                 })
               }
-              className="px-3 py-1.5 rounded-lg border border-[#e6e2d8] dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-[#f2efe8] dark:hover:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-200 disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)] text-xs font-medium disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
               title="Export ke PDF (.pdf)"
             >
-              <FileText className="h-3.5 w-3.5 text-orange-700 dark:text-orange-400" />
+              <FileText className="h-3.5 w-3.5 text-[var(--primary)]" />
               PDF
             </button>
           </div>

@@ -136,28 +136,28 @@ export function CategoryModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white dark:bg-[#191b18] border border-[#e6e2d8] dark:border-zinc-800 shadow-xl p-6">
+      <div className="w-full max-w-lg rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-6">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-base font-semibold">
             Kelola Kategori &amp; Sub-Kategori
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-[#f2efe8] dark:hover:bg-zinc-800 cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)] cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-[#f2efe8] dark:bg-zinc-900 mb-4">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-[var(--muted)] mb-4">
           <button
             type="button"
             onClick={() => setType("expense")}
             className={`py-2 rounded-md text-xs font-semibold transition cursor-pointer ${
               type === "expense"
-                ? "bg-white dark:bg-zinc-800 text-orange-700 dark:text-orange-400 shadow-xs"
-                : "text-zinc-600 dark:text-zinc-400"
+                ? "bg-[var(--card)] text-[var(--primary)] shadow-xs"
+                : "text-[var(--muted-foreground)]"
             }`}
           >
             Pengeluaran
@@ -167,8 +167,8 @@ export function CategoryModal({
             onClick={() => setType("income")}
             className={`py-2 rounded-md text-xs font-semibold transition cursor-pointer ${
               type === "income"
-                ? "bg-white dark:bg-zinc-800 text-teal-700 dark:text-teal-400 shadow-xs"
-                : "text-zinc-600 dark:text-zinc-400"
+                ? "bg-[var(--card)] text-teal-600 dark:text-teal-400 shadow-xs"
+                : "text-[var(--muted-foreground)]"
             }`}
           >
             Pemasukan
@@ -176,7 +176,7 @@ export function CategoryModal({
         </div>
 
         {error && (
-          <div className="mb-3 rounded-lg bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 p-3 text-xs text-orange-800 dark:text-orange-300">
+          <div className="mb-3 rounded-lg bg-[var(--primary)]/10 border border-[var(--primary)]/30 p-3 text-xs text-[var(--primary)]">
             {error}
           </div>
         )}
@@ -189,12 +189,12 @@ export function CategoryModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Nama kategori baru..."
-              className="flex-1 px-3.5 py-2 rounded-lg border border-[#e6e2d8] dark:border-zinc-700 bg-[#faf9f6] dark:bg-zinc-900 text-zinc-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-400"
+              className="flex-1 px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
             />
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-900 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-60 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
