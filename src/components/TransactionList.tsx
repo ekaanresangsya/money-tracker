@@ -47,18 +47,18 @@ export function TransactionList({
         return (
           <div
             key={tx.id}
-            className="flex items-center justify-between gap-4 py-3.5 px-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 rounded-xl transition"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 py-3.5 px-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 rounded-xl transition"
           >
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
               <div
                 className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 text-white font-semibold text-sm"
                 style={{ backgroundColor: categoryColor }}
               >
                 {primaryName.charAt(0).toUpperCase()}
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white break-words">
                     {primaryName}
                     {subName ? (
                       <span className="font-normal text-slate-500 dark:text-slate-400">
@@ -68,7 +68,7 @@ export function TransactionList({
                     ) : null}
                   </p>
                   <span
-                    className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
+                    className={`text-[11px] px-2 py-0.5 rounded-full font-medium shrink-0 ${
                       isExpense
                         ? "bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400"
                         : "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400"
@@ -78,18 +78,18 @@ export function TransactionList({
                   </span>
                 </div>
                 {tx.note && (
-                  <p className="text-xs text-slate-600 dark:text-slate-400 truncate mt-0.5">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 break-words mt-0.5">
                     {tx.note}
                   </p>
                 )}
                 <p className="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1 mt-1">
-                  <Clock className="h-3 w-3" />
+                  <Clock className="h-3 w-3 shrink-0" />
                   {formatDateTime(tx.occurred_at)}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center justify-between sm:justify-end gap-3 pl-13 sm:pl-0 shrink-0">
               <span
                 className={`text-sm font-bold tabular-nums ${
                   isExpense
