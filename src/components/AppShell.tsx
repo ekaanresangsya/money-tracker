@@ -58,62 +58,62 @@ export function AppShell({
   const isTransactions = pathname.startsWith("/transactions");
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24">
+    <div className="min-h-screen bg-[#f7f5f0] dark:bg-[#111210] pb-28">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-              <Wallet className="h-5 w-5" />
+      <header className="sticky top-0 z-30 bg-[#f7f5f0]/90 dark:bg-[#111210]/90 backdrop-blur-md border-b border-[#e6e2d8] dark:border-zinc-800">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-9 w-9 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center shrink-0">
+              <Wallet className="h-4 w-4" />
             </div>
-            <div>
-              <h1 className="text-base font-bold text-slate-900 dark:text-white leading-tight">
+            <div className="min-w-0">
+              <h1 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight">
                 Money Tracker
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
                 {userEmail}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onOpenCatModal}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-[#e6e2d8] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1.5 transition cursor-pointer"
             >
-              <Tags className="h-4 w-4" />
-              <span className="hidden sm:inline">Kategori</span>
+              <Tags className="h-3.5 w-3.5" />
+              <span>Kategori</span>
             </button>
 
             <button
               type="button"
               onClick={handleSignOut}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+              className="p-2 rounded-lg border border-[#e6e2d8] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500 hover:text-orange-700 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-950/30 transition cursor-pointer"
               title="Keluar"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
         {children}
       </main>
 
       {/* Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi utama"
-        className="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800"
+        className="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#191b18]/95 backdrop-blur-md border-t border-[#e6e2d8] dark:border-zinc-800"
       >
         <div className="max-w-md mx-auto grid grid-cols-3 items-center h-16 px-4">
           <Link
             href="/dashboard"
-            className={`flex flex-col items-center justify-center gap-1 text-xs font-medium transition ${
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
               isDashboard
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                ? "text-zinc-900 dark:text-zinc-100 font-semibold"
+                : "text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
             }`}
           >
             <LayoutDashboard className="h-5 w-5" />
@@ -125,21 +125,21 @@ export function AppShell({
               type="button"
               onClick={onOpenNewTx}
               aria-label="Catat Transaksi"
-              className="h-14 w-14 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-lg shadow-emerald-600/35 ring-4 ring-white dark:ring-slate-900 flex items-center justify-center transition cursor-pointer"
+              className="h-14 w-14 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 active:scale-95 text-white dark:text-zinc-900 shadow-lg shadow-zinc-900/20 ring-4 ring-[#f7f5f0] dark:ring-[#111210] flex items-center justify-center transition cursor-pointer"
             >
-              <Plus className="h-7 w-7 stroke-[2.5]" />
+              <Plus className="h-6 w-6 stroke-[2.25]" />
             </button>
-            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+            <span className="text-[11px] font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5">
               Catat
             </span>
           </div>
 
           <Link
             href="/transactions"
-            className={`flex flex-col items-center justify-center gap-1 text-xs font-medium transition ${
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
               isTransactions
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                ? "text-zinc-900 dark:text-zinc-100 font-semibold"
+                : "text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
             }`}
           >
             <ListOrdered className="h-5 w-5" />

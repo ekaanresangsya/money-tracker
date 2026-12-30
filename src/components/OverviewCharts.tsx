@@ -188,8 +188,8 @@ export function OverviewCharts({
 
   if (transactions.length === 0) {
     return (
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+      <div className="rounded-xl bg-white dark:bg-[#191b18] border border-[#e6e2d8] dark:border-zinc-800 p-8 text-center">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           Grafik akan muncul setelah ada transaksi pada periode ini.
         </p>
       </div>
@@ -197,14 +197,14 @@ export function OverviewCharts({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Time-Series Trend Chart: Tren Arus Kas */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+      <div className="rounded-xl bg-white dark:bg-[#191b18] border border-[#e6e2d8] dark:border-zinc-800 p-5">
         <div className="mb-4">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             Tren Arus Kas
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             {TREND_SUBTITLES[period]}
           </p>
         </div>
@@ -217,33 +217,33 @@ export function OverviewCharts({
             >
               <defs>
                 <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#0f766e" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="#0f766e" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#f43f5e" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#c2410c" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="#c2410c" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#e2e8f0"
-                opacity={0.5}
+                stroke="#e6e2d8"
+                opacity={0.7}
               />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: "#71717a" }}
                 interval={period === "monthly" || period === "daily" ? 2 : 0}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: "#71717a" }}
                 tickFormatter={formatCompactAxis}
               />
               <Tooltip
                 formatter={(value) => formatCurrency(Number(value ?? 0))}
                 contentStyle={{
-                  borderRadius: "12px",
-                  border: "1px solid #e2e8f0",
+                  borderRadius: "8px",
+                  border: "1px solid #e6e2d8",
                   fontSize: "12px",
                 }}
               />
@@ -252,7 +252,7 @@ export function OverviewCharts({
                 type="monotone"
                 dataKey="income"
                 name="Pemasukan"
-                stroke="#10b981"
+                stroke="#0f766e"
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#incomeGrad)"
@@ -261,7 +261,7 @@ export function OverviewCharts({
                 type="monotone"
                 dataKey="expense"
                 name="Pengeluaran"
-                stroke="#f43f5e"
+                stroke="#c2410c"
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#expenseGrad)"
@@ -271,14 +271,14 @@ export function OverviewCharts({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Bar Chart: Pengeluaran vs Pemasukan per Kategori */}
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+        <div className="rounded-xl bg-white dark:bg-[#191b18] border border-[#e6e2d8] dark:border-zinc-800 p-5">
           <div className="mb-4">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               Pengeluaran &amp; Pemasukan per Kategori
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Perbandingan nominal tiap kategori pada periode terpilih
             </p>
           </div>
@@ -291,26 +291,26 @@ export function OverviewCharts({
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="#e2e8f0"
-                  opacity={0.5}
+                  stroke="#e6e2d8"
+                  opacity={0.7}
                 />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 12, fill: "#64748b" }}
+                  tick={{ fontSize: 12, fill: "#71717a" }}
                   interval={0}
                   angle={barData.length > 4 ? -18 : 0}
                   textAnchor={barData.length > 4 ? "end" : "middle"}
                   height={barData.length > 4 ? 54 : 30}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: "#64748b" }}
+                  tick={{ fontSize: 11, fill: "#71717a" }}
                   tickFormatter={formatCompactAxis}
                 />
                 <Tooltip
                   formatter={(value) => formatCurrency(Number(value ?? 0))}
                   contentStyle={{
-                    borderRadius: "12px",
-                    border: "1px solid #e2e8f0",
+                    borderRadius: "8px",
+                    border: "1px solid #e6e2d8",
                     fontSize: "12px",
                   }}
                 />
@@ -318,14 +318,14 @@ export function OverviewCharts({
                 <Bar
                   dataKey="expense"
                   name="Pengeluaran"
-                  fill="#f43f5e"
-                  radius={[6, 6, 0, 0]}
+                  fill="#c2410c"
+                  radius={[4, 4, 0, 0]}
                 />
                 <Bar
                   dataKey="income"
                   name="Pemasukan"
-                  fill="#10b981"
-                  radius={[6, 6, 0, 0]}
+                  fill="#0f766e"
+                  radius={[4, 4, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -333,24 +333,24 @@ export function OverviewCharts({
         </div>
 
         {/* Pie/Donut Chart: Proporsi per Kategori */}
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+        <div className="rounded-xl bg-white dark:bg-[#191b18] border border-[#e6e2d8] dark:border-zinc-800 p-5">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Proporsi per Kategori
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Distribusi persentase kategori
               </p>
             </div>
-            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+            <div className="inline-flex rounded-lg bg-[#f2efe8] dark:bg-zinc-900 p-1">
               <button
                 type="button"
                 onClick={() => setPieType("expense")}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                className={`px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
                   pieType === "expense"
-                    ? "bg-white dark:bg-slate-900 text-rose-600 shadow-xs"
-                    : "text-slate-600 dark:text-slate-400"
+                    ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+                    : "text-zinc-600 dark:text-zinc-400"
                 }`}
               >
                 Pengeluaran
@@ -358,10 +358,10 @@ export function OverviewCharts({
               <button
                 type="button"
                 onClick={() => setPieType("income")}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                className={`px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
                   pieType === "income"
-                    ? "bg-white dark:bg-slate-900 text-emerald-600 shadow-xs"
-                    : "text-slate-600 dark:text-slate-400"
+                    ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+                    : "text-zinc-600 dark:text-zinc-400"
                 }`}
               >
                 Pemasukan
@@ -370,7 +370,7 @@ export function OverviewCharts({
           </div>
 
           {pieData.length === 0 ? (
-            <div className="h-72 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="h-72 flex items-center justify-center text-sm text-zinc-500 dark:text-zinc-400">
               Belum ada {pieType === "expense" ? "pengeluaran" : "pemasukan"}{" "}
               pada periode ini.
             </div>
@@ -396,8 +396,8 @@ export function OverviewCharts({
                     <Tooltip
                       formatter={(value) => formatCurrency(Number(value ?? 0))}
                       contentStyle={{
-                        borderRadius: "12px",
-                        border: "1px solid #e2e8f0",
+                        borderRadius: "8px",
+                        border: "1px solid #e6e2d8",
                         fontSize: "12px",
                       }}
                     />
@@ -421,15 +421,15 @@ export function OverviewCharts({
                           className="h-2.5 w-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: item.color }}
                         />
-                        <span className="text-slate-700 dark:text-slate-300 truncate">
+                        <span className="text-zinc-700 dark:text-zinc-300 truncate">
                           {item.name}
                         </span>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="font-semibold text-slate-900 dark:text-white">
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">
                           {formatCurrency(item.value)}
                         </span>
-                        <span className="text-slate-400 ml-1.5">({pct}%)</span>
+                        <span className="text-zinc-400 ml-1.5">({pct}%)</span>
                       </div>
                     </div>
                   );
