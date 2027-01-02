@@ -1,8 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { saveDemoPreferences } from "@/lib/demo-store";
 import type { ThemePreset } from "@/types/database";
+
+const STORAGE_KEY = "money-tracker:theme_preset";
+const SYNC_EVENT = "money-tracker:theme-preset-sync";
+
+function isValidPreset(val: string | null): val is ThemePreset {
+  return (
+    val === "amber" || val === "ocean" || val === "forest" || val === "berry"
+  );
+}
+
+function subscribeThemePreset(callback: () => void) {
+  window.addEventListener(SYNC_EVENT, callback);
+  return () => window.removeEventListener(SYNC_EVENT, callback);
+}
 
 const PRESETS: {
   id: ThemePreset;
@@ -84,7 +99,17 @@ export function ThemePresetPicker({
   initialPreset = "amber",
   isDemo = false,
 }: ThemePresetPickerProps) {
-  const [active, setActive] = useState<ThemePreset>(initialPreset);
+  const router = useRouter();
+  const getSnapshot = useCallback(() => {
+    const stored = sessionStorage.getItem(STORAGE_KEY);
+    return isValidPreset(stored) ? stored : initialPreset;
+  }, [initialPreset]);
+  const getServerSnapshot = useCallback(() => initialPreset, [initialPreset]);
+  const active = useSyncExternalStore(
+    subscribeThemePreset,
+    getSnapshot,
+    getServerSnapshot
+  );
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", active);
@@ -92,7 +117,11 @@ export function ThemePresetPicker({
   }, [active]);
 
   function selectPreset(id: ThemePreset) {
-    setActive(id);
+    sessionStorage.setItem(STORAGE_KEY, id);
+    document.documentElement.setAttribute("data-theme", id);
+    applyThemeBranding(id);
+    window.dispatchEvent(new Event(SYNC_EVENT));
+
     if (isDemo) {
       saveDemoPreferences({ theme_preset: id });
       return;
@@ -101,9 +130,13 @@ export function ThemePresetPicker({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ theme_preset: id }),
-    }).catch(() => {
-      // ignore
-    });
+    })
+      .then((res) => {
+        if (res.ok) router.refresh();
+      })
+      .catch(() => {
+        // ignore
+      });
   }
 
   return (
