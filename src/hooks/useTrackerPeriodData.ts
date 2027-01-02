@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getPeriodRange } from "@/lib/format";
 import {
   getDemoCategories,
@@ -42,7 +42,6 @@ export function useTrackerPeriodData(
 ) {
   const isDemo = isDemoUser(userId);
   const hasServerPreload = !isDemo && initialTransactions !== undefined;
-  const skipInitialEffectRef = useRef(hasServerPreload);
 
   const [periodState, setPeriodState] = useState<PeriodFilter>(initialPeriod);
   const [referenceDateState, setReferenceDateState] = useState<Date>(
@@ -142,7 +141,7 @@ export function useTrackerPeriodData(
       end: end.toISOString(),
     });
 
-    if (period === "monthly") {
+    if (period === "monthly" && !customRangeState) {
       const res = await fetch(`/api/transactions?${params.toString()}`, {
         cache: "no-store",
       });
@@ -183,11 +182,6 @@ export function useTrackerPeriodData(
   }, [customRangeState, isDemo, period, referenceDate]);
 
   useEffect(() => {
-    if (skipInitialEffectRef.current && !customRangeState) {
-      skipInitialEffectRef.current = false;
-      return;
-    }
-
     let active = true;
     const activeRange = customRangeState
       ? {
@@ -223,7 +217,7 @@ export function useTrackerPeriodData(
       end: end.toISOString(),
     });
 
-    if (period === "monthly") {
+    if (period === "monthly" && !customRangeState) {
       fetch(`/api/transactions?${params.toString()}`, { cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
         .then((json) => {
