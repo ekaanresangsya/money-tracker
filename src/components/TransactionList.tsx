@@ -38,8 +38,8 @@ export function TransactionList({
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
   return (
-    <div className="divide-y divide-[var(--border)]/60">
-      {transactions.map((tx, index) => {
+    <div className="divide-y divide-[var(--border)]">
+      {transactions.map((tx) => {
         const isExpense = tx.type === "expense";
         const cat = tx.category;
         const parentCat = cat?.parent_id
@@ -52,9 +52,7 @@ export function TransactionList({
         return (
           <div
             key={tx.id}
-            className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 py-3.5 px-3 rounded-xl transition hover:bg-[var(--primary)]/10 ${
-              index % 2 === 1 ? "bg-[var(--muted)]/55" : "bg-transparent"
-            }`}
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 py-3.5 px-3 hover:bg-[var(--primary)]/10 rounded-xl transition"
           >
             <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
               <div
