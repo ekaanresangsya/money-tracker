@@ -1,18 +1,29 @@
 export function SummaryCardsSkeleton() {
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-pulse">
-      {[0, 1, 2].map((i) => (
-        <div
-          key={i}
-          className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5"
-        >
-          <div className="flex items-center justify-between">
-            <div className="h-3.5 w-28 rounded bg-[var(--muted)]" />
-            <div className="h-8 w-8 rounded-lg bg-[var(--muted)]" />
-          </div>
-          <div className="h-7 w-40 rounded-lg bg-[var(--muted)] mt-3" />
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 animate-pulse">
+      <div className="lg:col-span-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5">
+        <div className="flex items-center justify-between">
+          <div className="h-4 w-32 rounded-lg bg-[var(--muted)]" />
+          <div className="h-5 w-16 rounded-full bg-[var(--muted)]" />
         </div>
-      ))}
+        <div className="h-9 w-48 rounded-lg bg-[var(--muted)] mt-5" />
+        <div className="h-3 w-40 rounded bg-[var(--muted)]/70 mt-2.5" />
+      </div>
+
+      <div className="lg:col-span-7 grid grid-cols-2 gap-3.5 sm:gap-4">
+        {[0, 1].map((i) => (
+          <div
+            key={i}
+            className="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5"
+          >
+            <div className="flex items-center justify-between">
+              <div className="h-3.5 w-20 rounded bg-[var(--muted)]" />
+              <div className="h-8 w-8 rounded-xl bg-[var(--muted)]" />
+            </div>
+            <div className="h-7 w-28 sm:w-36 rounded-lg bg-[var(--muted)] mt-4" />
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

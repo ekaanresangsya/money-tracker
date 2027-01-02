@@ -134,73 +134,50 @@ export function DashboardClient({
         </>
       ) : (
         <>
-          {/* Summary Cards */}
-          <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[var(--muted-foreground)]">
-                  Total Pemasukan
-                </span>
-                <div className="h-8 w-8 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-                  <TrendingUp className="h-4 w-4" />
-                </div>
-              </div>
-              <p className="text-2xl font-bold text-teal-700 dark:text-teal-400 mt-2 tabular-nums">
-                {formatCurrency(totalIncome)}
-              </p>
-              {period !== "monthly" && (
-                <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5 tabular-nums">
-                  Bulanan ({formatPeriodLabel("monthly", referenceDate)}):{" "}
-                  <span className="font-semibold text-teal-700 dark:text-teal-400">
-                    {formatCurrency(monthlyTotalIncome)}
+          {/* Summary Cards: Hero Net Balance + Side-by-side Income & Expense */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
+            {/* Hero Card: Selisih Bersih */}
+            <div className="lg:col-span-5 card-elevated relative overflow-hidden rounded-2xl p-5 flex flex-col justify-between bg-gradient-to-br from-[var(--card)] via-[var(--card)] to-[var(--primary)]/[0.07]">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="h-8 w-8 rounded-xl bg-[var(--primary)]/12 text-[var(--primary)] flex items-center justify-center">
+                    <Scale className="h-4 w-4" />
+                  </div>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                    Selisih Bersih
                   </span>
-                </p>
-              )}
-            </div>
-
-            <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[var(--muted-foreground)]">
-                  Total Pengeluaran
-                </span>
-                <div className="h-8 w-8 rounded-lg bg-[var(--primary)]/12 text-[var(--primary)] flex items-center justify-center">
-                  <TrendingDown className="h-4 w-4" />
                 </div>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                    netBalance >= 0
+                      ? "bg-teal-500/12 text-teal-700 dark:text-teal-400"
+                      : "bg-[var(--primary)]/12 text-[var(--primary)]"
+                  }`}
+                >
+                  {netBalance >= 0 ? "Surplus" : "Defisit"}
+                </span>
               </div>
-              <p className="text-2xl font-bold text-[var(--primary)] mt-2 tabular-nums">
-                {formatCurrency(totalExpense)}
-              </p>
+
+              <div className="mt-4">
+                <p
+                  className={`text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums ${
+                    netBalance >= 0
+                      ? "text-[var(--foreground)]"
+                      : "text-[var(--primary)]"
+                  }`}
+                >
+                  {formatCurrency(netBalance)}
+                </p>
+                <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5">
+                  {transactions.length} transaksi tercatat pada periode ini
+                </p>
+              </div>
+
               {period !== "monthly" && (
-                <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5 tabular-nums">
-                  Bulanan ({formatPeriodLabel("monthly", referenceDate)}):{" "}
-                  <span className="font-semibold text-[var(--primary)]">
-                    {formatCurrency(monthlyTotalExpense)}
+                <div className="mt-4 pt-3 border-t border-[var(--border)]/70 flex items-center justify-between text-[11px] tabular-nums">
+                  <span className="text-[var(--muted-foreground)]">
+                    Bulanan ({formatPeriodLabel("monthly", referenceDate)})
                   </span>
-                </p>
-              )}
-            </div>
-
-            <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[var(--muted-foreground)]">
-                  Selisih Bersih
-                </span>
-                <div className="h-8 w-8 rounded-lg bg-[var(--muted)] text-[var(--foreground)] flex items-center justify-center">
-                  <Scale className="h-4 w-4" />
-                </div>
-              </div>
-              <p
-                className={`text-2xl font-bold mt-2 tabular-nums ${
-                  netBalance >= 0
-                    ? "text-[var(--foreground)]"
-                    : "text-[var(--primary)]"
-                }`}
-              >
-                {formatCurrency(netBalance)}
-              </p>
-              {period !== "monthly" && (
-                <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5 tabular-nums">
-                  Bulanan ({formatPeriodLabel("monthly", referenceDate)}):{" "}
                   <span
                     className={`font-semibold ${
                       monthlyNetBalance >= 0
@@ -210,8 +187,59 @@ export function DashboardClient({
                   >
                     {formatCurrency(monthlyNetBalance)}
                   </span>
-                </p>
+                </div>
               )}
+            </div>
+
+            {/* Side-by-side Income & Expense */}
+            <div className="lg:col-span-7 grid grid-cols-2 gap-3.5 sm:gap-4">
+              <div className="card-elevated rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-[var(--muted-foreground)]">
+                    Pemasukan
+                  </span>
+                  <div className="h-8 w-8 rounded-xl bg-teal-500/12 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                    <TrendingUp className="h-4 w-4" />
+                  </div>
+                </div>
+                <div className="mt-3">
+                  <p className="text-lg sm:text-2xl font-bold tracking-tight text-teal-700 dark:text-teal-400 tabular-nums break-words">
+                    {formatCurrency(totalIncome)}
+                  </p>
+                  {period !== "monthly" && (
+                    <p className="text-[11px] text-[var(--muted-foreground)] mt-2 pt-2 border-t border-[var(--border)]/60 tabular-nums">
+                      Bulan ini:{" "}
+                      <span className="font-semibold text-teal-700 dark:text-teal-400">
+                        {formatCurrency(monthlyTotalIncome)}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="card-elevated rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-[var(--muted-foreground)]">
+                    Pengeluaran
+                  </span>
+                  <div className="h-8 w-8 rounded-xl bg-[var(--primary)]/12 text-[var(--primary)] flex items-center justify-center shrink-0">
+                    <TrendingDown className="h-4 w-4" />
+                  </div>
+                </div>
+                <div className="mt-3">
+                  <p className="text-lg sm:text-2xl font-bold tracking-tight text-[var(--primary)] tabular-nums break-words">
+                    {formatCurrency(totalExpense)}
+                  </p>
+                  {period !== "monthly" && (
+                    <p className="text-[11px] text-[var(--muted-foreground)] mt-2 pt-2 border-t border-[var(--border)]/60 tabular-nums">
+                      Bulan ini:{" "}
+                      <span className="font-semibold text-[var(--primary)]">
+                        {formatCurrency(monthlyTotalExpense)}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </section>
 

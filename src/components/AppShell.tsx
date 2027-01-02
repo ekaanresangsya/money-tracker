@@ -99,7 +99,7 @@ export function AppShell({
           <button
             type="button"
             onClick={onOpenNewTx}
-            className="w-full py-2.5 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 active:scale-[0.99] text-sm font-semibold flex items-center justify-center gap-2 shadow-sm shadow-[var(--primary)]/25 transition cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             Catat Transaksi
@@ -109,9 +109,9 @@ export function AppShell({
         <nav className="flex-1 px-3 space-y-1">
           <Link
             href={overviewHref}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
               isDashboard
-                ? "bg-[var(--muted)] text-[var(--primary)] font-semibold"
+                ? "bg-[var(--primary)]/12 text-[var(--primary)] font-semibold"
                 : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
             }`}
           >
@@ -121,9 +121,9 @@ export function AppShell({
 
           <Link
             href={transactionsHref}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
               isTransactions
-                ? "bg-[var(--muted)] text-[var(--primary)] font-semibold"
+                ? "bg-[var(--primary)]/12 text-[var(--primary)] font-semibold"
                 : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
             }`}
           >
@@ -134,7 +134,7 @@ export function AppShell({
           <button
             type="button"
             onClick={onOpenCatModal}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] transition cursor-pointer"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] transition cursor-pointer"
           >
             <Tags className="h-4 w-4" />
             <span>Kelola Kategori</span>
@@ -179,10 +179,10 @@ export function AppShell({
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[var(--card)]/90 backdrop-blur-md border-b border-[var(--border)]">
+      <header className="lg:hidden sticky top-0 z-30 bg-[var(--card)]/85 backdrop-blur-xl border-b border-[var(--border)]/80">
         <div className="px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs shadow-[var(--primary)]/25 flex items-center justify-center shrink-0">
               <Wallet className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -246,47 +246,44 @@ export function AppShell({
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Floating Bottom Navigation Dock */}
       <nav
         aria-label="Navigasi utama"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--card)]/95 backdrop-blur-md border-t border-[var(--border)]"
+        className="lg:hidden fixed bottom-3 inset-x-4 z-40 pointer-events-none"
       >
-        <div className="max-w-md mx-auto grid grid-cols-3 items-center h-16 px-4">
+        <div className="pointer-events-auto max-w-md mx-auto rounded-2xl bg-[var(--card)]/90 backdrop-blur-xl border border-[var(--border)] shadow-xl shadow-black/10 dark:shadow-black/40 px-3 py-1.5 grid grid-cols-3 items-center">
           <Link
             href={overviewHref}
-            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[11px] font-medium transition ${
               isDashboard
-                ? "text-[var(--primary)] font-semibold"
-                : "text-[var(--muted-foreground)]"
+                ? "bg-[var(--primary)]/12 text-[var(--primary)] font-semibold"
+                : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
             }`}
           >
-            <LayoutDashboard className="h-5 w-5" />
+            <LayoutDashboard className="h-4 w-4" />
             <span>Overview</span>
           </Link>
 
-          <div className="flex flex-col items-center justify-center -mt-6">
+          <div className="flex flex-col items-center justify-center">
             <button
               type="button"
               onClick={onOpenNewTx}
               aria-label="Catat Transaksi"
-              className="h-14 w-14 rounded-full bg-[var(--primary)] hover:opacity-90 active:scale-95 text-[var(--primary-foreground)] shadow-lg ring-4 ring-[var(--background)] flex items-center justify-center transition cursor-pointer"
+              className="h-11 w-14 rounded-xl bg-[var(--primary)] hover:opacity-95 active:scale-95 text-[var(--primary-foreground)] shadow-md shadow-[var(--primary)]/30 flex items-center justify-center transition cursor-pointer"
             >
-              <Plus className="h-6 w-6 stroke-[2.25]" />
+              <Plus className="h-5 w-5 stroke-[2.5]" />
             </button>
-            <span className="text-[11px] font-semibold text-[var(--primary)] mt-0.5">
-              Catat
-            </span>
           </div>
 
           <Link
             href={transactionsHref}
-            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[11px] font-medium transition ${
               isTransactions
-                ? "text-[var(--primary)] font-semibold"
-                : "text-[var(--muted-foreground)]"
+                ? "bg-[var(--primary)]/12 text-[var(--primary)] font-semibold"
+                : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
             }`}
           >
-            <ListOrdered className="h-5 w-5" />
+            <ListOrdered className="h-4 w-4" />
             <span>Transaksi</span>
           </Link>
         </div>

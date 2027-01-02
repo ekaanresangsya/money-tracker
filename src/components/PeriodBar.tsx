@@ -25,16 +25,16 @@ export function PeriodBar({
   onDateChange,
 }: PeriodBarProps) {
   return (
-    <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
-      <div className="inline-flex rounded-lg bg-[var(--muted)] p-1 self-start">
+    <section className="card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl p-3">
+      <div className="inline-flex rounded-xl bg-[var(--muted)]/80 p-1 self-start">
         {PERIOD_OPTIONS.map((opt) => (
           <button
             key={opt.value}
             type="button"
             onClick={() => onPeriodChange(opt.value)}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
               period === opt.value
-                ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
                 : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
             }`}
           >
@@ -50,12 +50,12 @@ export function PeriodBar({
             onClick={() =>
               onDateChange(shiftReferenceDate(period, referenceDate, -1))
             }
-            className="p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+            className="p-1.5 rounded-xl border border-[var(--border)] hover:bg-[var(--muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer"
             title="Periode sebelumnya"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="text-xs sm:text-sm font-semibold min-w-[155px] text-center">
+          <span className="text-xs sm:text-sm font-semibold min-w-[155px] text-center tracking-tight">
             {formatPeriodLabel(period, referenceDate)}
           </span>
           <button
@@ -63,7 +63,7 @@ export function PeriodBar({
             onClick={() =>
               onDateChange(shiftReferenceDate(period, referenceDate, 1))
             }
-            className="p-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+            className="p-1.5 rounded-xl border border-[var(--border)] hover:bg-[var(--muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer"
             title="Periode berikutnya"
           >
             <ChevronRight className="h-4 w-4" />
@@ -72,7 +72,7 @@ export function PeriodBar({
         <button
           type="button"
           onClick={() => onDateChange(new Date())}
-          className="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] cursor-pointer"
+          className="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] transition cursor-pointer"
         >
           Hari Ini
         </button>

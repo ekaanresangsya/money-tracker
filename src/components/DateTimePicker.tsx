@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { id as idLocale } from "date-fns/locale/id";
 import { Calendar as CalendarIcon, Clock, ChevronDown } from "lucide-react";
@@ -11,6 +11,105 @@ const HOURS_24 = Array.from({ length: 24 }, (_, i) =>
 const MINUTES_60 = Array.from({ length: 60 }, (_, i) =>
   String(i).padStart(2, "0")
 );
+
+interface TimeUnitDropdownProps {
+  value: string;
+  options: string[];
+  label: string;
+  onChange: (next: string) => void;
+}
+
+function TimeUnitDropdown({
+  value,
+  options,
+  label,
+  onChange,
+}: TimeUnitDropdownProps) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const selectedEl = listRef.current?.querySelector<HTMLButtonElement>(
+      `[data-value="${value}"]`
+    );
+    selectedEl?.scrollIntoView({ block: "center" });
+
+    function handlePointerDown(e: MouseEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open, value]);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-label={label}
+        aria-expanded={open}
+        className="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)]/60 text-xs font-semibold tabular-nums flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-[var(--primary)] transition cursor-pointer"
+      >
+        <span>{value}</span>
+        <ChevronDown
+          className={`h-3 w-3 text-[var(--muted-foreground)] transition-transform ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          ref={listRef}
+          role="listbox"
+          aria-label={label}
+          className="absolute bottom-full left-0 mb-1.5 z-50 w-16 max-h-48 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xl p-1 space-y-0.5"
+        >
+          {options.map((opt) => {
+            const active = opt === value;
+            return (
+              <button
+                key={opt}
+                type="button"
+                role="option"
+                aria-selected={active}
+                data-value={opt}
+                onClick={() => {
+                  onChange(opt);
+                  setOpen(false);
+                }}
+                className={`w-full px-2 py-1.5 rounded-lg text-xs font-semibold tabular-nums text-center transition cursor-pointer ${
+                  active
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                    : "text-[var(--foreground)] hover:bg-[var(--muted)]"
+                }`}
+              >
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 interface DateTimePickerProps {
   value: Date;
@@ -114,31 +213,19 @@ export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
             </div>
 
             <div className="flex items-center gap-1.5">
-              <select
+              <TimeUnitDropdown
                 value={hourStr}
-                onChange={(e) => handleHourChange(e.target.value)}
-                aria-label="Jam (24 jam)"
-                className="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-              >
-                {HOURS_24.map((h) => (
-                  <option key={h} value={h}>
-                    {h}
-                  </option>
-                ))}
-              </select>
+                options={HOURS_24}
+                label="Jam (24 jam)"
+                onChange={handleHourChange}
+              />
               <span className="text-xs font-bold">:</span>
-              <select
+              <TimeUnitDropdown
                 value={minuteStr}
-                onChange={(e) => handleMinuteChange(e.target.value)}
-                aria-label="Menit"
-                className="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-              >
-                {MINUTES_60.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
+                options={MINUTES_60}
+                label="Menit"
+                onChange={handleMinuteChange}
+              />
 
               <button
                 type="button"
