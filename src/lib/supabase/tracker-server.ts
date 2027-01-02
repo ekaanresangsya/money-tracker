@@ -107,8 +107,22 @@ export async function loadTrackerPageData(): Promise<{
 
   const preferences =
     (prefData as UserPreferences | null) ?? DEFAULT_PREFERENCES;
+  const rawTzOffset = cookieStore.get("tz_offset")?.value;
+  const parsedTzOffset =
+    rawTzOffset !== undefined ? Number(rawTzOffset) : Number.NaN;
+  const tzOffsetMinutes =
+    Number.isInteger(parsedTzOffset) &&
+    parsedTzOffset >= -840 &&
+    parsedTzOffset <= 840
+      ? parsedTzOffset
+      : undefined;
+
   const now = new Date();
-  const periodRange = getPeriodRange(preferences.last_period, now);
+  const periodRange = getPeriodRange(
+    preferences.last_period,
+    now,
+    tzOffsetMinutes
+  );
 
   let initialTransactions: TransactionWithCategory[] = [];
   let initialMonthlyTransactions: TransactionWithCategory[] = [];
@@ -125,7 +139,7 @@ export async function loadTrackerPageData(): Promise<{
     initialTransactions = (txData ?? []) as TransactionWithCategory[];
     initialMonthlyTransactions = initialTransactions;
   } else {
-    const monthRange = getPeriodRange("monthly", now);
+    const monthRange = getPeriodRange("monthly", now, tzOffsetMinutes);
     const [{ data: periodTxData }, { data: monthTxData }] = await Promise.all([
       supabase
         .from("transactions")

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getPeriodRange } from "@/lib/format";
 import {
   getDemoCategories,
@@ -33,6 +33,10 @@ function filterByRange(
     );
 }
 
+function toLocalDayKey(date: Date): string {
+  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+}
+
 export function useTrackerPeriodData(
   userId: string,
   initialCategories: Category[],
@@ -47,6 +51,7 @@ export function useTrackerPeriodData(
   const [referenceDateState, setReferenceDateState] = useState<Date>(
     () => new Date()
   );
+  const lastAutoTodayRef = useRef<string>(toLocalDayKey(new Date()));
   const [customRangeState, setCustomRangeState] = useState<{
     start: Date;
     end: Date;
@@ -267,6 +272,35 @@ export function useTrackerPeriodData(
       active = false;
     };
   }, [customRangeState, isDemo, period, referenceDate]);
+
+  useEffect(() => {
+    const syncTimezoneCookie = () => {
+      const offset = String(new Date().getTimezoneOffset());
+      document.cookie = `tz_offset=${offset}; path=/; max-age=31536000; SameSite=Lax`;
+    };
+
+    const syncDateOnResume = () => {
+      if (document.visibilityState === "hidden") return;
+      syncTimezoneCookie();
+      const now = new Date();
+      const nowKey = toLocalDayKey(now);
+      if (nowKey === lastAutoTodayRef.current) return;
+
+      const prevTodayKey = lastAutoTodayRef.current;
+      lastAutoTodayRef.current = nowKey;
+      setReferenceDateState((prev) =>
+        toLocalDayKey(prev) === prevTodayKey ? now : prev
+      );
+    };
+
+    syncTimezoneCookie();
+    document.addEventListener("visibilitychange", syncDateOnResume);
+    window.addEventListener("focus", syncDateOnResume);
+    return () => {
+      document.removeEventListener("visibilitychange", syncDateOnResume);
+      window.removeEventListener("focus", syncDateOnResume);
+    };
+  }, []);
 
   const deleteTransaction = useCallback(
     async (id: string) => {

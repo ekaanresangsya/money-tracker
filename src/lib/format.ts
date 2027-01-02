@@ -30,8 +30,46 @@ export function toLocalDateTimeInputValue(value: Date | string = new Date()): st
 
 export function getPeriodRange(
   period: PeriodFilter,
-  referenceDate: Date
+  referenceDate: Date,
+  tzOffsetMinutes?: number
 ): { start: Date; end: Date } {
+  if (tzOffsetMinutes !== undefined) {
+    const offsetMs = tzOffsetMinutes * 60_000;
+    const shifted = new Date(referenceDate.getTime() - offsetMs);
+    const start = new Date(shifted.getTime());
+    const end = new Date(shifted.getTime());
+
+    if (period === "daily") {
+      start.setUTCHours(0, 0, 0, 0);
+      end.setUTCHours(23, 59, 59, 999);
+    } else if (period === "weekly") {
+      const day = start.getUTCDay();
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      start.setUTCDate(start.getUTCDate() + diffToMonday);
+      start.setUTCHours(0, 0, 0, 0);
+
+      end.setTime(start.getTime());
+      end.setUTCDate(start.getUTCDate() + 6);
+      end.setUTCHours(23, 59, 59, 999);
+    } else if (period === "monthly") {
+      start.setUTCDate(1);
+      start.setUTCHours(0, 0, 0, 0);
+
+      end.setUTCMonth(start.getUTCMonth() + 1, 0);
+      end.setUTCHours(23, 59, 59, 999);
+    } else {
+      start.setUTCMonth(0, 1);
+      start.setUTCHours(0, 0, 0, 0);
+      end.setUTCMonth(11, 31);
+      end.setUTCHours(23, 59, 59, 999);
+    }
+
+    return {
+      start: new Date(start.getTime() + offsetMs),
+      end: new Date(end.getTime() + offsetMs),
+    };
+  }
+
   const start = new Date(referenceDate);
   const end = new Date(referenceDate);
 
