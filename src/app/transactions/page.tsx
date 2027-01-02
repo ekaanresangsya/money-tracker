@@ -28,7 +28,7 @@ export default function TransactionsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[var(--background)] text-sm text-[var(--muted-foreground)]">
+        <div className="min-h-screen flex items-center justify-center text-sm text-[var(--muted-foreground)]">
           Memuat transaksi...
         </div>
       }

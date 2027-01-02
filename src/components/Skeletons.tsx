@@ -104,7 +104,7 @@ export function TransactionsListSkeleton() {
 
 export function PageShellSkeleton({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[var(--background)] flex flex-col lg:flex-row">
+    <div className="min-h-screen flex flex-col lg:flex-row">
       <div className="hidden lg:block lg:w-64 lg:fixed lg:inset-y-0 bg-[var(--card)] border-r border-[var(--border)] p-5 animate-pulse">
         <div className="h-9 w-40 rounded-lg bg-[var(--muted)] mb-6" />
         <div className="h-10 w-full rounded-xl bg-[var(--muted)] mb-6" />

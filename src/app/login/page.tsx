@@ -30,7 +30,7 @@ function LoginContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--background)] px-4">
+    <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-xl p-8">
         <div className="flex flex-col items-center text-center mb-8">
           <div className="h-12 w-12 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center mb-4 shadow-xs">
@@ -91,7 +91,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[var(--background)] text-sm text-[var(--muted-foreground)]">
+        <div className="min-h-screen flex items-center justify-center text-sm text-[var(--muted-foreground)]">
           Memuat halaman masuk...
         </div>
       }

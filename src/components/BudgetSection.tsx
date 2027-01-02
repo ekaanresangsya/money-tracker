@@ -170,7 +170,7 @@ export function BudgetSection({
   const hasAny = hasOverall || budgetRows.length > 0;
 
   return (
-    <section className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
+    <section className="card-elevated rounded-2xl p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h3 className="text-sm font-semibold">

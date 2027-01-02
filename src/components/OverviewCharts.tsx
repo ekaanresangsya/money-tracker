@@ -188,7 +188,7 @@ export function OverviewCharts({
 
   if (transactions.length === 0) {
     return (
-      <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-8 text-center">
+      <div className="card-elevated rounded-2xl p-8 text-center">
         <p className="text-sm text-[var(--muted-foreground)]">
           Grafik akan muncul setelah ada transaksi pada periode ini.
         </p>
@@ -199,7 +199,7 @@ export function OverviewCharts({
   return (
     <div className="space-y-5">
       {/* Time-Series Trend Chart: Tren Arus Kas */}
-      <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
+      <div className="card-elevated rounded-2xl p-5">
         <div className="mb-4">
           <h3 className="text-sm font-semibold">Tren Arus Kas</h3>
           <p className="text-xs text-[var(--muted-foreground)]">
@@ -288,7 +288,7 @@ export function OverviewCharts({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Bar Chart: Pengeluaran vs Pemasukan per Kategori */}
-        <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
+        <div className="card-elevated rounded-2xl p-5">
           <div className="mb-4">
             <h3 className="text-sm font-semibold">
               Pengeluaran &amp; Pemasukan per Kategori
@@ -349,7 +349,7 @@ export function OverviewCharts({
         </div>
 
         {/* Pie/Donut Chart: Proporsi per Kategori */}
-        <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
+        <div className="card-elevated rounded-2xl p-5">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div>
               <h3 className="text-sm font-semibold">Proporsi per Kategori</h3>

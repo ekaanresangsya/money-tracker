@@ -71,11 +71,18 @@
 
 body {
   background: var(--background);
-  background-image: radial-gradient(
-    ellipse 80% 45% at 50% -10%,
-    color-mix(in oklch, var(--primary) 8%, transparent),
-    transparent
-  );
+  background-image:
+    radial-gradient(
+      ellipse 80% 45% at 50% -10%,
+      color-mix(in oklch, var(--primary) 8%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in oklch, var(--foreground) 12%, transparent) 1.25px,
+      transparent 1.25px
+    );
+  background-size: 100% 100%, 22px 22px;
   background-attachment: fixed;
   color: var(--foreground);
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
@@ -84,7 +91,14 @@ body {
 }
 
 .card-elevated {
-  background: var(--card);
+  background-color: color-mix(in oklch, var(--card) 86%, transparent);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--foreground) 5%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   box-shadow:
     0 1px 2px color-mix(in oklch, var(--foreground) 4%, transparent),
@@ -92,7 +106,19 @@ body {
 }
 
 .dark .card-elevated {
+  background-color: color-mix(in oklch, var(--card) 84%, transparent);
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.25),
     0 10px 28px -12px rgba(0, 0, 0, 0.45);
+}
+
+.sidebar-surface {
+  background-color: color-mix(in oklch, var(--card) 86%, transparent);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--foreground) 5.5%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+  backdrop-filter: blur(12px);
 }

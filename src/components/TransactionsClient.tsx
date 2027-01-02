@@ -195,7 +195,7 @@ export function TransactionsClient({
       }}
     >
       {customRange ? (
-        <section className="flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <section className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
           <div className="flex items-center gap-2 text-xs">
             <CalendarRange className="h-4 w-4 text-[var(--primary)]" />
             <span className="text-[var(--muted-foreground)]">
@@ -224,7 +224,7 @@ export function TransactionsClient({
         />
       )}
 
-      <section className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5">
+      <section className="card-elevated rounded-2xl p-5">
         <div className="flex flex-col gap-3 mb-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>

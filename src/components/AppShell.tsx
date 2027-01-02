@@ -78,9 +78,9 @@ export function AppShell({
     : pathname.startsWith("/transactions");
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col lg:flex-row">
+    <div className="min-h-screen text-[var(--foreground)] flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-[var(--card)] border-r border-[var(--border)] z-30">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 sidebar-surface border-r border-[var(--border)] z-30">
         <div className="p-5 border-b border-[var(--border)] flex items-center gap-3">
           <div className="h-9 w-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shadow-xs shrink-0">
             <Wallet className="h-5 w-5" />

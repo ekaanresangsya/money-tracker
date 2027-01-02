@@ -145,8 +145,9 @@ export function DashboardClient({
           {/* Summary Cards: Hero Net Balance + Side-by-side Income & Expense */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
             {/* Hero Card: Saldo Bersih (termasuk carry-over periode sebelumnya) */}
-            <div className="lg:col-span-5 card-elevated relative overflow-hidden rounded-2xl p-5 flex flex-col justify-between bg-gradient-to-br from-[var(--card)] via-[var(--card)] to-[var(--primary)]/[0.07]">
-              <div className="flex items-center justify-between gap-2">
+            <div className="lg:col-span-5 card-elevated relative overflow-hidden rounded-2xl p-5 flex flex-col justify-between">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-[var(--primary)]/[0.08]" />
+              <div className="relative flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <div className="h-8 w-8 rounded-xl bg-[var(--primary)]/12 text-[var(--primary)] flex items-center justify-center">
                     <Scale className="h-4 w-4" />
