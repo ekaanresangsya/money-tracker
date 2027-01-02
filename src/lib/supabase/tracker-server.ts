@@ -74,7 +74,7 @@ export async function loadTrackerPageData(): Promise<{
         },
       };
     }
-    redirect("/login");
+    redirect("/login?reason=unauthenticated");
   }
 
   const [{ data: initialCategories }, { data: prefData }, { data: budgetData }] =

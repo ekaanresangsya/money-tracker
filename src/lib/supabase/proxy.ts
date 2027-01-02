@@ -34,8 +34,10 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const hasSession = Boolean(claimsData?.claims?.sub);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const hasSession = Boolean(user);
 
   const pathname = request.nextUrl.pathname;
   const code = request.nextUrl.searchParams.get("code");
@@ -55,7 +57,14 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (hasSession && (pathname === "/login" || pathname === "/register")) {
+  const isUnauthenticatedRedirect =
+    request.nextUrl.searchParams.get("reason") === "unauthenticated";
+
+  if (
+    hasSession &&
+    !isUnauthenticatedRedirect &&
+    (pathname === "/login" || pathname === "/register")
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     return NextResponse.redirect(url);
