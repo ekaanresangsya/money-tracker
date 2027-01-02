@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pencil, Trash2, Clock } from "lucide-react";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import type { Category, TransactionWithCategory } from "@/types/database";
 
 interface TransactionListProps {
@@ -56,10 +57,14 @@ export function TransactionList({
           >
             <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
               <div
-                className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0 text-white font-semibold text-xs"
+                className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 text-white shadow-xs"
                 style={{ backgroundColor: categoryColor }}
               >
-                {primaryName.charAt(0).toUpperCase()}
+                <CategoryIcon
+                  icon={cat?.icon ?? parentCat?.icon}
+                  categoryName={subName ?? primaryName}
+                  className="h-4 w-4"
+                />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">

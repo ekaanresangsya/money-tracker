@@ -61,6 +61,8 @@ export async function PATCH(
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const color =
       typeof body.color === "string" && body.color ? body.color : undefined;
+    const icon =
+      typeof body.icon === "string" && body.icon ? body.icon : undefined;
 
     if (!name) {
       return NextResponse.json(
@@ -69,8 +71,9 @@ export async function PATCH(
       );
     }
 
-    const updates: { name: string; color?: string } = { name };
+    const updates: { name: string; color?: string; icon?: string } = { name };
     if (color) updates.color = color;
+    if (icon) updates.icon = icon;
 
     const { error } = await supabase
       .from("categories")

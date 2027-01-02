@@ -2,6 +2,7 @@
 
 import { SlidersHorizontal, AlertTriangle, CheckCircle2, Wallet } from "lucide-react";
 import { formatCurrency, formatPeriodLabel } from "@/lib/format";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import type {
   Category,
   CategoryBudget,
@@ -21,12 +22,14 @@ interface BudgetSectionProps {
 function BudgetProgressRow({
   label,
   dotColor,
+  icon,
   spent,
   limit,
   highlight = false,
 }: {
   label: string;
   dotColor?: string;
+  icon?: string;
   spent: number;
   limit: number;
   highlight?: boolean;
@@ -60,9 +63,15 @@ function BudgetProgressRow({
         <div className="flex items-center gap-2 flex-wrap min-w-0">
           {dotColor ? (
             <span
-              className="h-2.5 w-2.5 rounded-full shrink-0"
+              className="h-5 w-5 rounded-md flex items-center justify-center text-white shrink-0"
               style={{ backgroundColor: dotColor }}
-            />
+            >
+              <CategoryIcon
+                icon={icon}
+                categoryName={label}
+                className="h-3 w-3"
+              />
+            </span>
           ) : (
             <Wallet className="h-3.5 w-3.5 text-[var(--primary)] shrink-0" />
           )}
@@ -217,6 +226,7 @@ export function BudgetSection({
               key={row.id}
               label={row.category.name}
               dotColor={row.category.color}
+              icon={row.category.icon}
               spent={row.spent}
               limit={row.limit}
             />

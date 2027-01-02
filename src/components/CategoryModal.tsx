@@ -4,6 +4,10 @@ import { useState } from "react";
 import { X, Trash2, Plus, Loader2, Pencil, Check } from "lucide-react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
+  CategoryIcon,
+  CATEGORY_ICON_OPTIONS,
+} from "@/components/CategoryIcon";
+import {
   createDemoId,
   getDemoCategories,
   getDemoTransactions,
@@ -51,6 +55,7 @@ export function CategoryModal({
   const [name, setName] = useState("");
   const [type, setType] = useState<TransactionType>("expense");
   const [color, setColor] = useState(PRESET_COLORS[0]);
+  const [icon, setIcon] = useState<string>("tag");
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] =
@@ -61,6 +66,7 @@ export function CategoryModal({
     id: string;
     name: string;
     color: string;
+    icon: string;
     isRoot: boolean;
   } | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
@@ -85,11 +91,12 @@ export function CategoryModal({
           name: trimmed,
           type,
           color,
-          icon: "tag",
+          icon,
           created_at: new Date().toISOString(),
         };
         saveDemoCategories([...current, newCat]);
         setName("");
+        setIcon("tag");
         onUpdated();
         return;
       }
@@ -102,7 +109,7 @@ export function CategoryModal({
           name: trimmed,
           type,
           color,
-          icon: "tag",
+          icon,
         }),
       });
 
@@ -113,6 +120,7 @@ export function CategoryModal({
       }
 
       setName("");
+      setIcon("tag");
       onUpdated();
     } catch {
       setError("Gagal menambahkan kategori.");
@@ -268,6 +276,7 @@ export function CategoryModal({
               ...c,
               name: trimmed,
               color: editingCat.isRoot ? editingCat.color : c.color,
+              icon: editingCat.isRoot ? editingCat.icon : c.icon,
             };
           }
           if (editingCat.isRoot && c.parent_id === editingCat.id) {
@@ -306,7 +315,9 @@ export function CategoryModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: trimmed,
-          ...(editingCat.isRoot ? { color: editingCat.color } : {}),
+          ...(editingCat.isRoot
+            ? { color: editingCat.color, icon: editingCat.icon }
+            : {}),
         }),
       });
 
@@ -415,6 +426,28 @@ export function CategoryModal({
               />
             ))}
           </div>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {CATEGORY_ICON_OPTIONS.map((opt) => {
+              const selected = icon === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setIcon(opt.id)}
+                  title={opt.label}
+                  aria-label={opt.label}
+                  className={`h-7 w-7 rounded-lg border flex items-center justify-center transition cursor-pointer ${
+                    selected
+                      ? "text-white border-transparent shadow-xs scale-105"
+                      : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  }`}
+                  style={selected ? { backgroundColor: color } : undefined}
+                >
+                  <CategoryIcon icon={opt.id} className="h-3.5 w-3.5" />
+                </button>
+              );
+            })}
+          </div>
         </form>
 
         <div className="max-h-72 overflow-y-auto divide-y divide-[#eeeae0] dark:divide-zinc-800 border border-[#e6e2d8] dark:border-zinc-800 rounded-xl">
@@ -487,14 +520,51 @@ export function CategoryModal({
                           />
                         ))}
                       </div>
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {CATEGORY_ICON_OPTIONS.map((opt) => {
+                          const selected = editingCat.icon === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() =>
+                                setEditingCat({ ...editingCat, icon: opt.id })
+                              }
+                              title={opt.label}
+                              aria-label={opt.label}
+                              className={`h-6 w-6 rounded-md border flex items-center justify-center transition cursor-pointer ${
+                                selected
+                                  ? "text-white border-transparent"
+                                  : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                              }`}
+                              style={
+                                selected
+                                  ? { backgroundColor: editingCat.color }
+                                  : undefined
+                              }
+                            >
+                              <CategoryIcon
+                                icon={opt.id}
+                                className="h-3 w-3"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   ) : (
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <span
-                          className="h-3 w-3 rounded-full shrink-0"
+                          className="h-7 w-7 rounded-lg flex items-center justify-center text-white shrink-0"
                           style={{ backgroundColor: cat.color }}
-                        />
+                        >
+                          <CategoryIcon
+                            icon={cat.icon}
+                            categoryName={cat.name}
+                            className="h-3.5 w-3.5"
+                          />
+                        </span>
                         <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
                           {cat.name}
                         </span>
@@ -507,6 +577,7 @@ export function CategoryModal({
                               id: cat.id,
                               name: cat.name,
                               color: cat.color,
+                              icon: cat.icon,
                               isRoot: true,
                             })
                           }
@@ -588,6 +659,7 @@ export function CategoryModal({
                                   id: sub.id,
                                   name: sub.name,
                                   color: sub.color,
+                                  icon: sub.icon,
                                   isRoot: false,
                                 })
                               }
