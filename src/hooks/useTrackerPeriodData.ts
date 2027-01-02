@@ -33,6 +33,21 @@ function filterByRange(
     );
 }
 
+function computeCarryOver(
+  rows: TransactionWithCategory[],
+  beforeStart: Date
+): number {
+  const cutoff = beforeStart.getTime();
+  let total = 0;
+  for (const tx of rows) {
+    if (new Date(tx.occurred_at).getTime() < cutoff) {
+      const amt = Number(tx.amount);
+      total += tx.type === "income" ? amt : -amt;
+    }
+  }
+  return total;
+}
+
 function toLocalDayKey(date: Date): string {
   return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 }
@@ -42,7 +57,9 @@ export function useTrackerPeriodData(
   initialCategories: Category[],
   initialPeriod: PeriodFilter = "monthly",
   initialTransactions?: TransactionWithCategory[],
-  initialMonthlyTransactions?: TransactionWithCategory[]
+  initialMonthlyTransactions?: TransactionWithCategory[],
+  initialCarryOver?: number,
+  initialMonthlyCarryOver?: number
 ) {
   const isDemo = isDemoUser(userId);
   const hasServerPreload = !isDemo && initialTransactions !== undefined;
@@ -63,6 +80,11 @@ export function useTrackerPeriodData(
   const [monthlyTransactions, setMonthlyTransactions] = useState<
     TransactionWithCategory[]
   >(initialMonthlyTransactions ?? initialTransactions ?? []);
+  const [carryOverBalance, setCarryOverBalance] = useState<number>(
+    initialCarryOver ?? 0
+  );
+  const [monthlyCarryOverBalance, setMonthlyCarryOverBalance] =
+    useState<number>(initialMonthlyCarryOver ?? initialCarryOver ?? 0);
   const [loading, setLoading] = useState(!hasServerPreload);
 
   const period = periodState;
@@ -133,10 +155,12 @@ export function useTrackerPeriodData(
       const all = getDemoTransactions();
       setCategories(getDemoCategories());
       setTransactions(filterByRange(all, start, end));
+      setCarryOverBalance(computeCarryOver(all, start));
       const monthRange = getPeriodRange("monthly", referenceDate);
       setMonthlyTransactions(
         filterByRange(all, monthRange.start, monthRange.end)
       );
+      setMonthlyCarryOverBalance(computeCarryOver(all, monthRange.start));
       setLoading(false);
       return;
     }
@@ -144,6 +168,7 @@ export function useTrackerPeriodData(
     const params = new URLSearchParams({
       start: start.toISOString(),
       end: end.toISOString(),
+      includeCarryOver: "1",
     });
 
     if (period === "monthly" && !customRangeState) {
@@ -154,8 +179,11 @@ export function useTrackerPeriodData(
         const json = await res.json();
         if (json.data) {
           const rows = json.data as TransactionWithCategory[];
+          const carry = typeof json.carryOver === "number" ? json.carryOver : 0;
           setTransactions(rows);
           setMonthlyTransactions(rows);
+          setCarryOverBalance(carry);
+          setMonthlyCarryOverBalance(carry);
         }
       }
     } else {
@@ -163,6 +191,7 @@ export function useTrackerPeriodData(
       const monthParams = new URLSearchParams({
         start: monthRange.start.toISOString(),
         end: monthRange.end.toISOString(),
+        includeCarryOver: "1",
       });
       const [periodRes, monthRes] = await Promise.all([
         fetch(`/api/transactions?${params.toString()}`, { cache: "no-store" }),
@@ -174,12 +203,18 @@ export function useTrackerPeriodData(
         const json = await periodRes.json();
         if (json.data) {
           setTransactions(json.data as TransactionWithCategory[]);
+          if (typeof json.carryOver === "number") {
+            setCarryOverBalance(json.carryOver);
+          }
         }
       }
       if (monthRes.ok) {
         const json = await monthRes.json();
         if (json.data) {
           setMonthlyTransactions(json.data as TransactionWithCategory[]);
+          if (typeof json.carryOver === "number") {
+            setMonthlyCarryOverBalance(json.carryOver);
+          }
         }
       }
     }
@@ -206,10 +241,12 @@ export function useTrackerPeriodData(
         const all = getDemoTransactions();
         setCategories(getDemoCategories());
         setTransactions(filterByRange(all, start, end));
+        setCarryOverBalance(computeCarryOver(all, start));
         const monthRange = getPeriodRange("monthly", referenceDate);
         setMonthlyTransactions(
           filterByRange(all, monthRange.start, monthRange.end)
         );
+        setMonthlyCarryOverBalance(computeCarryOver(all, monthRange.start));
         setLoading(false);
       });
       return () => {
@@ -220,6 +257,7 @@ export function useTrackerPeriodData(
     const params = new URLSearchParams({
       start: start.toISOString(),
       end: end.toISOString(),
+      includeCarryOver: "1",
     });
 
     if (period === "monthly" && !customRangeState) {
@@ -229,8 +267,12 @@ export function useTrackerPeriodData(
           if (!active) return;
           if (json?.data) {
             const rows = json.data as TransactionWithCategory[];
+            const carry =
+              typeof json.carryOver === "number" ? json.carryOver : 0;
             setTransactions(rows);
             setMonthlyTransactions(rows);
+            setCarryOverBalance(carry);
+            setMonthlyCarryOverBalance(carry);
           }
           setLoading(false);
         })
@@ -242,6 +284,7 @@ export function useTrackerPeriodData(
       const monthParams = new URLSearchParams({
         start: monthRange.start.toISOString(),
         end: monthRange.end.toISOString(),
+        includeCarryOver: "1",
       });
       Promise.all([
         fetch(`/api/transactions?${params.toString()}`, {
@@ -255,11 +298,17 @@ export function useTrackerPeriodData(
           if (!active) return;
           if (periodJson?.data) {
             setTransactions(periodJson.data as TransactionWithCategory[]);
+            if (typeof periodJson.carryOver === "number") {
+              setCarryOverBalance(periodJson.carryOver);
+            }
           }
           if (monthJson?.data) {
             setMonthlyTransactions(
               monthJson.data as TransactionWithCategory[]
             );
+            if (typeof monthJson.carryOver === "number") {
+              setMonthlyCarryOverBalance(monthJson.carryOver);
+            }
           }
           setLoading(false);
         })
@@ -342,11 +391,21 @@ export function useTrackerPeriodData(
       totalIncome: income,
       totalExpense: expense,
       netBalance: income - expense,
+      carryOverBalance,
+      cumulativeBalance: carryOverBalance + (income - expense),
       monthlyTotalIncome: monthlyIncome,
       monthlyTotalExpense: monthlyExpense,
       monthlyNetBalance: monthlyIncome - monthlyExpense,
+      monthlyCarryOverBalance,
+      monthlyCumulativeBalance:
+        monthlyCarryOverBalance + (monthlyIncome - monthlyExpense),
     };
-  }, [transactions, monthlyTransactions]);
+  }, [
+    transactions,
+    monthlyTransactions,
+    carryOverBalance,
+    monthlyCarryOverBalance,
+  ]);
 
   return {
     period,

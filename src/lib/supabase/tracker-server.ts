@@ -48,6 +48,8 @@ export async function loadTrackerPageData(): Promise<{
   preferences: UserPreferences;
   initialTransactions?: TransactionWithCategory[];
   initialMonthlyTransactions?: TransactionWithCategory[];
+  initialCarryOver?: number;
+  initialMonthlyCarryOver?: number;
 }> {
   await connection();
   const cookieStore = await cookies();
@@ -126,21 +128,46 @@ export async function loadTrackerPageData(): Promise<{
 
   let initialTransactions: TransactionWithCategory[] = [];
   let initialMonthlyTransactions: TransactionWithCategory[] = [];
+  let initialCarryOver = 0;
+  let initialMonthlyCarryOver = 0;
+
+  const sumNet = (rows: { type: string; amount: number }[] | null) => {
+    let total = 0;
+    for (const row of rows ?? []) {
+      const amt = Number(row.amount);
+      total += row.type === "income" ? amt : -amt;
+    }
+    return total;
+  };
 
   if (preferences.last_period === "monthly") {
-    const { data: txData } = await supabase
-      .from("transactions")
-      .select("*, category:categories(id, parent_id, name, color, icon, type)")
-      .eq("user_id", user.id)
-      .gte("occurred_at", periodRange.start.toISOString())
-      .lte("occurred_at", periodRange.end.toISOString())
-      .order("occurred_at", { ascending: false });
+    const [{ data: txData }, { data: prevRows }] = await Promise.all([
+      supabase
+        .from("transactions")
+        .select("*, category:categories(id, parent_id, name, color, icon, type)")
+        .eq("user_id", user.id)
+        .gte("occurred_at", periodRange.start.toISOString())
+        .lte("occurred_at", periodRange.end.toISOString())
+        .order("occurred_at", { ascending: false }),
+      supabase
+        .from("transactions")
+        .select("type, amount")
+        .eq("user_id", user.id)
+        .lt("occurred_at", periodRange.start.toISOString()),
+    ]);
 
     initialTransactions = (txData ?? []) as TransactionWithCategory[];
     initialMonthlyTransactions = initialTransactions;
+    initialCarryOver = sumNet(prevRows);
+    initialMonthlyCarryOver = initialCarryOver;
   } else {
     const monthRange = getPeriodRange("monthly", now, tzOffsetMinutes);
-    const [{ data: periodTxData }, { data: monthTxData }] = await Promise.all([
+    const [
+      { data: periodTxData },
+      { data: monthTxData },
+      { data: periodPrevRows },
+      { data: monthPrevRows },
+    ] = await Promise.all([
       supabase
         .from("transactions")
         .select("*, category:categories(id, parent_id, name, color, icon, type)")
@@ -155,10 +182,22 @@ export async function loadTrackerPageData(): Promise<{
         .gte("occurred_at", monthRange.start.toISOString())
         .lte("occurred_at", monthRange.end.toISOString())
         .order("occurred_at", { ascending: false }),
+      supabase
+        .from("transactions")
+        .select("type, amount")
+        .eq("user_id", user.id)
+        .lt("occurred_at", periodRange.start.toISOString()),
+      supabase
+        .from("transactions")
+        .select("type, amount")
+        .eq("user_id", user.id)
+        .lt("occurred_at", monthRange.start.toISOString()),
     ]);
 
     initialTransactions = (periodTxData ?? []) as TransactionWithCategory[];
     initialMonthlyTransactions = (monthTxData ?? []) as TransactionWithCategory[];
+    initialCarryOver = sumNet(periodPrevRows);
+    initialMonthlyCarryOver = sumNet(monthPrevRows);
   }
 
   return {
@@ -170,5 +209,7 @@ export async function loadTrackerPageData(): Promise<{
     preferences,
     initialTransactions,
     initialMonthlyTransactions,
+    initialCarryOver,
+    initialMonthlyCarryOver,
   };
 }

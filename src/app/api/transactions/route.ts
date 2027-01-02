@@ -14,6 +14,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const start = searchParams.get("start");
   const end = searchParams.get("end");
+  const includeCarryOver = searchParams.get("includeCarryOver") === "1";
 
   if (!start || !end) {
     return NextResponse.json(
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
     );
   }
 
-  const { data, error } = await supabase
+  const txQuery = supabase
     .from("transactions")
     .select("*, category:categories(id, parent_id, name, color, icon, type)")
     .eq("user_id", user.id)
@@ -30,11 +31,37 @@ export async function GET(request: Request) {
     .lte("occurred_at", end)
     .order("occurred_at", { ascending: false });
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!includeCarryOver) {
+    const { data, error } = await txQuery;
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    return NextResponse.json({ data: data ?? [] });
   }
 
-  return NextResponse.json({ data: data ?? [] });
+  const carryOverQuery = supabase
+    .from("transactions")
+    .select("type, amount")
+    .eq("user_id", user.id)
+    .lt("occurred_at", start);
+
+  const [{ data, error }, { data: prevRows, error: prevError }] =
+    await Promise.all([txQuery, carryOverQuery]);
+
+  if (error || prevError) {
+    return NextResponse.json(
+      { error: (error ?? prevError)?.message ?? "Gagal memuat transaksi." },
+      { status: 500 }
+    );
+  }
+
+  let carryOver = 0;
+  for (const row of prevRows ?? []) {
+    const amt = Number(row.amount);
+    carryOver += row.type === "income" ? amt : -amt;
+  }
+
+  return NextResponse.json({ data: data ?? [], carryOver });
 }
 
 export async function POST(request: Request) {

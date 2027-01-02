@@ -39,6 +39,8 @@ interface DashboardClientProps {
   initialPreferences: UserPreferences;
   initialTransactions?: TransactionWithCategory[];
   initialMonthlyTransactions?: TransactionWithCategory[];
+  initialCarryOver?: number;
+  initialMonthlyCarryOver?: number;
 }
 
 export function DashboardClient({
@@ -49,6 +51,8 @@ export function DashboardClient({
   initialPreferences,
   initialTransactions,
   initialMonthlyTransactions,
+  initialCarryOver,
+  initialMonthlyCarryOver,
 }: DashboardClientProps) {
   const {
     period,
@@ -64,15 +68,19 @@ export function DashboardClient({
     totalIncome,
     totalExpense,
     netBalance,
+    carryOverBalance,
+    cumulativeBalance,
     monthlyTotalIncome,
     monthlyTotalExpense,
-    monthlyNetBalance,
+    monthlyCumulativeBalance,
   } = useTrackerPeriodData(
     userId,
     initialCategories,
     initialPreferences.last_period,
     initialTransactions,
-    initialMonthlyTransactions
+    initialMonthlyTransactions,
+    initialCarryOver,
+    initialMonthlyCarryOver
   );
 
   const [budgets, setBudgets] = useState<CategoryBudget[]>(() =>
@@ -136,7 +144,7 @@ export function DashboardClient({
         <>
           {/* Summary Cards: Hero Net Balance + Side-by-side Income & Expense */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
-            {/* Hero Card: Selisih Bersih */}
+            {/* Hero Card: Saldo Bersih (termasuk carry-over periode sebelumnya) */}
             <div className="lg:col-span-5 card-elevated relative overflow-hidden rounded-2xl p-5 flex flex-col justify-between bg-gradient-to-br from-[var(--card)] via-[var(--card)] to-[var(--primary)]/[0.07]">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -149,28 +157,54 @@ export function DashboardClient({
                 </div>
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                    netBalance >= 0
+                    cumulativeBalance >= 0
                       ? "bg-teal-500/12 text-teal-700 dark:text-teal-400"
                       : "bg-[var(--primary)]/12 text-[var(--primary)]"
                   }`}
                 >
-                  {netBalance >= 0 ? "Surplus" : "Defisit"}
+                  {cumulativeBalance >= 0 ? "Surplus" : "Defisit"}
                 </span>
               </div>
 
               <div className="mt-4">
                 <p
                   className={`text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums ${
-                    netBalance >= 0
+                    cumulativeBalance >= 0
                       ? "text-[var(--foreground)]"
                       : "text-[var(--primary)]"
                   }`}
                 >
-                  {formatCurrency(netBalance)}
+                  {formatCurrency(cumulativeBalance)}
                 </p>
-                <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5">
-                  {transactions.length} transaksi tercatat pada periode ini
-                </p>
+                {carryOverBalance !== 0 ? (
+                  <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5 tabular-nums">
+                    Saldo periode lalu:{" "}
+                    <span
+                      className={`font-semibold ${
+                        carryOverBalance >= 0
+                          ? "text-teal-700 dark:text-teal-400"
+                          : "text-[var(--primary)]"
+                      }`}
+                    >
+                      {formatCurrency(carryOverBalance)}
+                    </span>{" "}
+                    · Periode ini:{" "}
+                    <span
+                      className={`font-semibold ${
+                        netBalance >= 0
+                          ? "text-teal-700 dark:text-teal-400"
+                          : "text-[var(--primary)]"
+                      }`}
+                    >
+                      {netBalance >= 0 ? "+" : ""}
+                      {formatCurrency(netBalance)}
+                    </span>
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5">
+                    {transactions.length} transaksi tercatat pada periode ini
+                  </p>
+                )}
               </div>
 
               {period !== "monthly" && (
@@ -180,12 +214,12 @@ export function DashboardClient({
                   </span>
                   <span
                     className={`font-semibold ${
-                      monthlyNetBalance >= 0
+                      monthlyCumulativeBalance >= 0
                         ? "text-teal-700 dark:text-teal-400"
                         : "text-[var(--primary)]"
                     }`}
                   >
-                    {formatCurrency(monthlyNetBalance)}
+                    {formatCurrency(monthlyCumulativeBalance)}
                   </span>
                 </div>
               )}

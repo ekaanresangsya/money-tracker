@@ -11,6 +11,8 @@ async function DashboardContent() {
     preferences,
     initialTransactions,
     initialMonthlyTransactions,
+    initialCarryOver,
+    initialMonthlyCarryOver,
   } = await loadTrackerPageData();
 
   return (
@@ -22,6 +24,8 @@ async function DashboardContent() {
       initialPreferences={preferences}
       initialTransactions={initialTransactions}
       initialMonthlyTransactions={initialMonthlyTransactions}
+      initialCarryOver={initialCarryOver}
+      initialMonthlyCarryOver={initialMonthlyCarryOver}
     />
   );
 }
